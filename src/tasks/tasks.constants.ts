@@ -46,7 +46,10 @@ export const taskFieldLimits = {
 
 export const taskErrorMessages = {
   accessDenied: 'INSUFFICIENT_PERMISSION',
-  invalidAssignment: 'A atribuição da tarefa é inválida.',
+  generalTaskCannotHaveAssignee:
+    'Tarefas GENERAL não aceitam assigneeMembershipId. Remova esse campo ou use assignmentType PERSONAL.',
+  personalTaskRequiresAssignee:
+    'Tarefas PERSONAL exigem assigneeMembershipId de uma membership ativa desta unidade.',
   assigneeNotFound: 'Responsável não encontrado nesta unidade.',
   operationalDayClosed: 'OPERATIONAL_DAY_CLOSED',
 } as const;

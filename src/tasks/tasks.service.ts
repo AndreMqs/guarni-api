@@ -513,12 +513,16 @@ export class TasksService {
     const { transactionManager, unitId, dto } = params;
     if (dto.assignmentType === taskAssignmentTypes.general) {
       if (dto.assigneeMembershipId !== undefined) {
-        throw new BadRequestException(taskErrorMessages.invalidAssignment);
+        throw new BadRequestException(
+          taskErrorMessages.generalTaskCannotHaveAssignee,
+        );
       }
       return null;
     }
     if (!dto.assigneeMembershipId) {
-      throw new BadRequestException(taskErrorMessages.invalidAssignment);
+      throw new BadRequestException(
+        taskErrorMessages.personalTaskRequiresAssignee,
+      );
     }
 
     const assignee = await transactionManager.findOneBy(Membership, {

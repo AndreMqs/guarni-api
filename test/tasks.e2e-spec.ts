@@ -195,12 +195,24 @@ describe('POST /v1/units/:unitId/tasks', () => {
       unitId,
       token,
       body: { assigneeMembershipId: membershipId },
-    }).expect(400);
+    })
+      .expect(400)
+      .expect(({ body }) =>
+        expect(body.message).toBe(
+          'Tarefas GENERAL não aceitam assigneeMembershipId. Remova esse campo ou use assignmentType PERSONAL.',
+        ),
+      );
     await createTask({
       unitId,
       token,
       body: { assignmentType: 'PERSONAL' },
-    }).expect(400);
+    })
+      .expect(400)
+      .expect(({ body }) =>
+        expect(body.message).toBe(
+          'Tarefas PERSONAL exigem assigneeMembershipId de uma membership ativa desta unidade.',
+        ),
+      );
     await createTask({
       unitId,
       token,

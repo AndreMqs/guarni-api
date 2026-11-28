@@ -29,8 +29,10 @@ export type BusinessEventActorType =
 
 export const businessEventTypes = {
   membershipRoleChanged: 'MEMBERSHIP_ROLE_CHANGED',
+  unitSettingsUpdated: 'UNIT_SETTINGS_UPDATED',
 } as const;
 
 export const businessEventSubjectTypes = {
   membership: 'MEMBERSHIP',
+  unit: 'UNIT',
 } as const;

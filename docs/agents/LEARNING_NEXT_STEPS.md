@@ -43,7 +43,7 @@ um OWNER ativo sem expor hash; o reset interativo gera senha e revoga tokens.
 A troca de senha foi confirmada no Swagger. Settings, altera??o de papel e leituras
 de equipe t?m testes automatizados; confirma??o manual ainda n?o registrada.
 
-?ltimos checks da aplica??o em 28/11/2026: **60 unit?rios e 77 E2E**, build,
+?ltimos checks da aplica??o em 28/11/2026: **65 unit?rios e 85 E2E**, build,
 tipos (src + test) e lint aprovados. E2E usam exclusivamente guarni_test.
 Scaffolds/rotas 501 n?o significam entrega pronta.
 
@@ -56,13 +56,16 @@ depender do fuso do processo Node e aplicou o corte: 02:59 pertence ao dia anter
 
 **Automatizado:** cria??o/consulta concorrente de OperationalDay, limites hist?ricos,
 GET context, permiss?es, DTO/Swagger, valida??o IANA no setup e testes unit?rios/E2E.
-Pr?ximo checkpoint: C6 ? PATCH settings, sem novo n?cleo manual obrigat?rio.
+C6 conclu?do: PATCH settings automatizado para OWNER/MANAGER, com update condicionado,
+conflito de vers?o, BusinessEvent at?mico, rollback, concorr?ncia e preserva??o dos
+dias hist?ricos. Pr?ximo: preparar tarefas com padr?es conhecidos e praticar no C8
+o primeiro n?cleo novo de execu??o concorrente; C7 j? foi incorporado aos eventos.
 
 ## Demais checkpoints
 
 | Checkpoint                       | N?cleo que voc? implementa para aprender                                                                                                                                                                                               | Aplica??es automatizadas                                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| C6 ? Configura??es/versionamento | Nenhum novo obrigat?rio: expectedVersion e update condicionado j? praticados. Explicar apenas se surgir problema novo de vig?ncia temporal.                                                                                            | PATCH settings, valida??es, autoriza??o, eventos e testes, respeitando limites hist?ricos dos dias.                      |
+| C6 ? Configura??es/versionamento | Conclu?do sem novo n?cleo: expectedVersion, update condicionado e evento at?mico foram reaplicados.                                                                                                                                    | PATCH settings, valida??es, autoriza??o, concorr?ncia, rollback e limites hist?ricos entregues.                          |
 | C7 ? Eventos                     | Primeiro BusinessEvent at?mico j? praticado no C4; n?o repetir a aula.                                                                                                                                                                 | Eventos equivalentes nos demais fluxos, snapshots seguros e testes de rollback.                                          |
 | C8 ? Execu??o concorrente        | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Takeover, outras execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
 | C9 ? Scheduler/reconcilia??o     | Primeiro job idempotente com @nestjs/schedule, fechamento atrasado e recupera??o ap?s restart.                                                                                                                                         | Jobs derivados, integra??o da reconcilia??o e repeti??es de testes.                                                      |

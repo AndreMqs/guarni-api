@@ -5,10 +5,11 @@
 Guarni: checklist operacional de restaurantes. Repositório guarni-api; guarni-web separado, fora do escopo atual.
 FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por unidade+GET settings; CLIs listar/reset.
 C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
-C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado. PRÓXIMO: C6 PATCH settings; conceitos equivalentes já automatizáveis.
+C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado.
+C6 VALIDADO: PATCH settings para OWNER/MANAGER, sem timezone, com expectedVersion/update condicionado, revalidação da membership, evento UNIT_SETTINGS_UPDATED e rollback atômico. Mudança de closingTime afeta somente novos dias. PRÓXIMO: preparar tarefas com padrões conhecidos e então praticar o núcleo novo de execução concorrente do C8; C7 já está incorporado pelos BusinessEvents atômicos.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
-PENDENTE: PATCH settings, cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 60 unitários + 77 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C5 adicionou 14 unitários e 9 E2E sobre a base anterior. Leitura/equipe e settings manual sem confirmação. Listagem/detalhe commitados em e740b69; C5 local em 41d03e9, consolidado com os commits remotos d60f587, 9167d8f e 41be382; merge aguardando commit.
+PENDENTE: cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
+VALIDAÇÃO atual: 65 unitários + 85 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 adicionou 5 unitários e 8 E2E. Leitura/equipe e settings manual sem confirmação. C5 consolidado e publicado no merge 8e0b77c; C6 ainda sem commit.
 
 ## Stack / mapa
 

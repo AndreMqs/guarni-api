@@ -18,4 +18,6 @@ export const unitValidationMessages = {
 
 export const unitsErrorMessages = {
   unityNotFound: 'Unidade não encontrada.',
+  settingsAccessDenied: 'INSUFFICIENT_PERMISSION',
+  versionConflict: 'UNIT_VERSION_CONFLICT',
 };

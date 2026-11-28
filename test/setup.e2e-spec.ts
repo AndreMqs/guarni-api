@@ -7,6 +7,7 @@ import type { App } from 'supertest/types.js';
 import * as argon2 from 'argon2';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/app.setup.js';
+import { BusinessEvent } from '../src/business-events/entities/business-event.entity.js';
 import { User } from '../src/users/entities/user.entity.js';
 import { Unit } from '../src/units/entities/unit.entity.js';
 import { Membership } from '../src/memberships/entities/membership.entity.js';
@@ -41,6 +42,7 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
       .send(body);
   const clean = async () => {
     if (!verifiedTestDatabase) return;
+    await db.manager.deleteAll(BusinessEvent);
     await db.manager.deleteAll(OperationalDay);
     await db.manager.deleteAll(Membership);
     await db.manager.deleteAll(Unit);
@@ -64,7 +66,10 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
     verifiedTestDatabase = true;
     token = app.get(ConfigService).getOrThrow<string>('SETUP_OWNER_TOKEN');
   });
-  beforeEach(clean);
+  beforeEach(async () => {
+    clock.now.mockReturnValue(new Date('2026-09-19T15:00:00.000Z'));
+    await clean();
+  });
   afterEach(clean);
   afterAll(async () => {
     if (app) await app.close();
@@ -94,6 +99,11 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
       request(app.getHttpServer())
         .get(`/v1/units/${id}/context`)
         .set('Authorization', `Bearer ${accessToken}`);
+    const patchSettings = (body: Record<string, unknown>) =>
+      request(app.getHttpServer())
+        .patch(`/v1/units/${unitId}/settings`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send(body);
 
     it.each(['OWNER', 'MANAGER', 'EMPLOYEE'] as const)(
       'allows an active %s to read only the validated unit settings',
@@ -184,6 +194,158 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
           date: '2026-09-19',
         }),
       ).toBe(1);
+    });
+
+    it.each(['OWNER', 'MANAGER'] as const)(
+      'allows an active %s to update unit settings',
+      async (role) => {
+        await db.manager.update(Membership, { id: membershipId }, { role });
+
+        const { body } = await patchSettings({
+          name: ' Guarni Centro ',
+          closingTime: '04:30',
+          expectedVersion: 1,
+        }).expect(200);
+
+        expect(body).toEqual({
+          id: unitId,
+          name: 'Guarni Centro',
+          timezone: 'America/Sao_Paulo',
+          closingTime: '04:30:00',
+          version: 2,
+        });
+        expect(
+          await db.manager.findOneByOrFail(BusinessEvent, { unitId }),
+        ).toMatchObject({
+          category: 'USERS',
+          eventType: 'UNIT_SETTINGS_UPDATED',
+          actorMembershipId: membershipId,
+          actorNameSnapshot: 'Owner Test',
+          actorRoleSnapshot: role,
+          subjectType: 'UNIT',
+          subjectId: unitId,
+          subjectTitleSnapshot: 'Guarni Centro',
+          before: {
+            name: 'Guarni Test',
+            closingTime: '03:00:00',
+            version: 1,
+          },
+          after: {
+            name: 'Guarni Centro',
+            closingTime: '04:30:00',
+            version: 2,
+          },
+        });
+      },
+    );
+
+    it('denies settings changes to an employee', async () => {
+      await db.manager.update(
+        Membership,
+        { id: membershipId },
+        { role: 'EMPLOYEE' },
+      );
+
+      const { body } = await patchSettings({
+        name: 'Blocked',
+        expectedVersion: 1,
+      }).expect(403);
+
+      expect(body.message).toBe('INSUFFICIENT_PERMISSION');
+      expect(
+        await db.manager.findOneByOrFail(Unit, { id: unitId }),
+      ).toMatchObject({ name: 'Guarni Test', version: 1 });
+      expect(await db.manager.countBy(BusinessEvent, { unitId })).toBe(0);
+    });
+
+    it('rejects a stale settings version without changing the unit', async () => {
+      const { body } = await patchSettings({
+        closingTime: '04:30',
+        expectedVersion: 2,
+      }).expect(409);
+
+      expect(body.message).toBe('UNIT_VERSION_CONFLICT');
+      expect(
+        await db.manager.findOneByOrFail(Unit, { id: unitId }),
+      ).toMatchObject({ closingTime: '03:00:00', version: 1 });
+      expect(await db.manager.countBy(BusinessEvent, { unitId })).toBe(0);
+    });
+
+    it('allows only one concurrent update for the same expected version', async () => {
+      const responses = await Promise.all([
+        patchSettings({ name: 'First', expectedVersion: 1 }),
+        patchSettings({ name: 'Second', expectedVersion: 1 }),
+      ]);
+
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+      expect(
+        await db.manager.findOneByOrFail(Unit, { id: unitId }),
+      ).toMatchObject({ version: 2 });
+      expect(await db.manager.countBy(BusinessEvent, { unitId })).toBe(1);
+    });
+
+    it('rolls back settings when the business event cannot be written', async () => {
+      const subscriber: EntitySubscriberInterface<BusinessEvent> = {
+        listenTo: () => BusinessEvent,
+        beforeInsert: () => {
+          throw new Error('Simulated settings event failure');
+        },
+      };
+      db.subscribers.push(subscriber);
+      try {
+        await patchSettings({
+          name: 'Must roll back',
+          expectedVersion: 1,
+        }).expect(500);
+      } finally {
+        db.subscribers.splice(db.subscribers.indexOf(subscriber), 1);
+      }
+
+      expect(
+        await db.manager.findOneByOrFail(Unit, { id: unitId }),
+      ).toMatchObject({ name: 'Guarni Test', version: 1 });
+      expect(await db.manager.countBy(BusinessEvent, { unitId })).toBe(0);
+    });
+
+    it('does not accept timezone in the settings patch', async () => {
+      await patchSettings({
+        timezone: 'UTC',
+        expectedVersion: 1,
+      }).expect(400);
+
+      expect(
+        await db.manager.findOneByOrFail(Unit, { id: unitId }),
+      ).toMatchObject({ timezone: 'America/Sao_Paulo', version: 1 });
+    });
+
+    it('uses a new closing time only for newly created operational days', async () => {
+      await context(unitId).expect(200);
+      const historicalDay = await db.manager.findOneByOrFail(OperationalDay, {
+        unitId,
+        date: '2026-09-19',
+      });
+
+      await patchSettings({
+        closingTime: '04:30',
+        expectedVersion: 1,
+      }).expect(200);
+
+      expect(
+        await db.manager.findOneByOrFail(OperationalDay, {
+          id: historicalDay.id,
+        }),
+      ).toMatchObject({
+        opensAt: historicalDay.opensAt,
+        closesAt: historicalDay.closesAt,
+      });
+
+      clock.now.mockReturnValue(new Date('2026-09-20T08:00:00.000Z'));
+      const { body } = await context(unitId).expect(200);
+      expect(body.operationalDay).toMatchObject({
+        date: '2026-09-20',
+        opensAt: '2026-09-20T07:30:00.000Z',
+        closesAt: '2026-09-21T07:30:00.000Z',
+      });
     });
 
     it('requires authentication', async () => {

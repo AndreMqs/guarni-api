@@ -43,7 +43,7 @@ um OWNER ativo sem expor hash; o reset interativo gera senha e revoga tokens.
 A troca de senha foi confirmada no Swagger. Settings, altera??o de papel e leituras
 de equipe t?m testes automatizados; confirma??o manual ainda n?o registrada.
 
-?ltimos checks da aplica??o em 28/11/2026: **65 unit?rios e 85 E2E**, build,
+?ltimos checks da aplica??o em 28/11/2026: **65 unit?rios e 90 E2E**, build,
 tipos (src + test) e lint aprovados. E2E usam exclusivamente guarni_test.
 Scaffolds/rotas 501 n?o significam entrega pronta.
 
@@ -60,6 +60,11 @@ C6 conclu?do: PATCH settings automatizado para OWNER/MANAGER, com update condici
 conflito de vers?o, BusinessEvent at?mico, rollback, concorr?ncia e preserva??o dos
 dias hist?ricos. Pr?ximo: preparar tarefas com padr?es conhecidos e praticar no C8
 o primeiro n?cleo novo de execu??o concorrente; C7 j? foi incorporado aos eventos.
+
+Cria??o de tarefas j? est? entregue: permiss?o administrativa, GENERAL/PERSONAL,
+respons?vel ativo, data atual/futura, dueAt no timezone da unidade e TASK_CREATED
+na mesma transa??o. Ainda faltam leituras, edi??o e c?pia; takeover, execu??o e
+corre??o ficam reservados ao primeiro exerc?cio concorrente do C8.
 
 ## Demais checkpoints
 

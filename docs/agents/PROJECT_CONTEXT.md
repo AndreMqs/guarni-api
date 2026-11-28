@@ -6,10 +6,11 @@ Guarni: checklist operacional de restaurantes. Repositório guarni-api; guarni-w
 FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por unidade+GET settings; CLIs listar/reset.
 C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
 C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado.
-C6 VALIDADO: PATCH settings para OWNER/MANAGER, sem timezone, com expectedVersion/update condicionado, revalidação da membership, evento UNIT_SETTINGS_UPDATED e rollback atômico. Mudança de closingTime afeta somente novos dias. PRÓXIMO: preparar tarefas com padrões conhecidos e então praticar o núcleo novo de execução concorrente do C8; C7 já está incorporado pelos BusinessEvents atômicos.
+C6 VALIDADO: PATCH settings para OWNER/MANAGER, sem timezone, com expectedVersion/update condicionado, revalidação da membership, evento UNIT_SETTINGS_UPDATED e rollback atômico. Mudança de closingTime afeta somente novos dias.
+TAREFAS — primeira fatia entregue: POST /units/:unitId/tasks para OWNER/MANAGER, GENERAL/PERSONAL com responsável ativo da unidade, data atual/futura, dueAt calculado em Luxon no timezone/corte da unidade e TASK_CREATED atômico. PRÓXIMO: editar/copiar/listar/detalhar tarefas com padrões já conhecidos; execução/takeover/correção continuam reservados ao núcleo novo de concorrência do C8.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
-PENDENTE: cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 65 unitários + 85 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 adicionou 5 unitários e 8 E2E. Leitura/equipe e settings manual sem confirmação. C5 consolidado e publicado no merge 8e0b77c; C6 ainda sem commit.
+PENDENTE: edição/cópia/listagem/detalhe de tarefas; execução/takeover/correção, cadastro/reativação/desativação/reset pela API de equipe, evidências e auditoria. Contratos/entities prontos não significam regra implementada. Preservar stubs 501.
+VALIDAÇÃO atual: 65 unitários + 90 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 publicado em 32a931c; criação de tarefas ainda sem commit.
 
 ## Stack / mapa
 

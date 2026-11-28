@@ -43,3 +43,10 @@ export const taskFieldLimits = {
   comment: { maxLength: 1000 },
   reason: { minLength: 1, maxLength: 1000 },
 } as const;
+
+export const taskErrorMessages = {
+  accessDenied: 'INSUFFICIENT_PERMISSION',
+  invalidAssignment: 'A atribuição da tarefa é inválida.',
+  assigneeNotFound: 'Responsável não encontrado nesta unidade.',
+  operationalDayClosed: 'OPERATIONAL_DAY_CLOSED',
+} as const;

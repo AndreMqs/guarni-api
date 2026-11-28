@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsDateString,
   IsIn,
   IsOptional,
   IsString,
@@ -42,6 +43,7 @@ export class CreateTaskDto {
   assigneeMembershipId?: string;
 
   @ApiProperty({ example: '2026-09-18' })
+  @IsDateString({ strict: true })
   @Matches(datePattern)
   executionDate!: string;
 

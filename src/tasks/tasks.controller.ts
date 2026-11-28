@@ -9,7 +9,12 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AccessTokenGuard } from '../auth/guards/access-token.guard.js';
 import { CurrentMembership } from '../memberships/decorators/current-membership.decorator.js';
 import { Membership } from '../memberships/entities/membership.entity.js';
@@ -34,6 +39,7 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   catalog(
     @CurrentMembership() membership: Membership,
     @Query() query: ListTaskCatalogQueryDto,
@@ -45,6 +51,7 @@ export class TasksController {
   }
 
   @Get('by-date')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   byDate(
     @CurrentMembership() membership: Membership,
     @Query() query: TasksByDateQueryDto,
@@ -56,6 +63,7 @@ export class TasksController {
   }
 
   @Get('today')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   today(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Query() query: TodayTasksQueryDto,
@@ -64,6 +72,7 @@ export class TasksController {
   }
 
   @Get(':taskId')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   getById(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -75,6 +84,7 @@ export class TasksController {
   }
 
   @Post()
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   @ApiCreatedResponse({ type: TaskResponseDto })
   create(
     @CurrentMembership() membership: Membership,
@@ -84,6 +94,7 @@ export class TasksController {
   }
 
   @Patch(':taskId')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   update(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -97,6 +108,7 @@ export class TasksController {
   }
 
   @Post(':taskId/copies')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   copy(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -110,6 +122,7 @@ export class TasksController {
   }
 
   @Post(':taskId/takeover')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   takeover(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -119,6 +132,7 @@ export class TasksController {
   }
 
   @Post(':taskId/execution')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   execute(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -128,6 +142,7 @@ export class TasksController {
   }
 
   @Post(':taskId/corrections')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   correct(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -137,6 +152,7 @@ export class TasksController {
   }
 
   @Get(':taskId/events')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   events(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -148,6 +164,7 @@ export class TasksController {
   }
 
   @Get(':taskId/corrections/:correctionId')
+  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   correction(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,

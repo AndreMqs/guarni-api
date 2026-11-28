@@ -1,6 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import {
   taskAssignmentTypes,
   taskFieldLimits,
@@ -23,6 +33,7 @@ export class CopyTaskDto {
   description?: string;
 
   @ApiProperty({ example: '2026-09-19' })
+  @IsDateString({ strict: true })
   @Matches(datePattern)
   executionDate!: string;
 

@@ -7,10 +7,10 @@ FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por u
 C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
 C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado.
 C6 VALIDADO: PATCH settings para OWNER/MANAGER, sem timezone, com expectedVersion/update condicionado, revalidação da membership, evento UNIT_SETTINGS_UPDATED e rollback atômico. Mudança de closingTime afeta somente novos dias.
-TAREFAS — primeira fatia entregue: POST /units/:unitId/tasks para OWNER/MANAGER, GENERAL/PERSONAL com responsável ativo da unidade, data atual/futura, dueAt calculado em Luxon no timezone/corte da unidade e TASK_CREATED atômico. PRÓXIMO: editar/copiar/listar/detalhar tarefas com padrões já conhecidos; execução/takeover/correção continuam reservados ao núcleo novo de concorrência do C8.
+TAREFAS — gestão administrativa entregue: criar, catálogo mensal, por data, detalhe, editar (expectedVersion/update condicionado), copiar e timeline. OWNER/MANAGER gerenciam; qualquer membership ativa detalha/timeline. GENERAL/PERSONAL, responsável ativo, data atual/futura, dueAt Luxon por timezone/corte e eventos TASK_CREATED/TASK_UPDATED/TASK_COPIED atômicos. PRÓXIMO: C8 — takeover/execução concorrente versus fechamento, primeiro núcleo novo guiado; correção depois.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
-PENDENTE: edição/cópia/listagem/detalhe de tarefas; execução/takeover/correção, cadastro/reativação/desativação/reset pela API de equipe, evidências e auditoria. Contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 65 unitários + 90 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 publicado em 32a931c; criação de tarefas ainda sem commit.
+PENDENTE: takeover/execução/correção, cadastro/reativação/desativação/reset pela API de equipe, evidências, dashboard e auditoria. Contratos/entities prontos não significam regra implementada. Preservar stubs 501.
+VALIDAÇÃO atual: 65 unitários + 91 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 publicado em 32a931c; gestão administrativa de tarefas ainda sem commit.
 
 ## Stack / mapa
 
@@ -46,6 +46,7 @@ Regra: aprender uma vez, automatizar repeti??es. Em cada checkpoint: identificar
 Aprendido=exemplo real implementado + entende motivo + consegue explicar papel no fluxo; registrar confirma??o, n?o inferir s? por c?digo salvo. Combina??o com problema novo exige novo n?cleo guiado.
 Automatiz?veis: Nest/DI/DTO/Swagger/valida??es, TypeORM/queries/CRUD/filtros/responses, migrations comuns, Argon2/JWT/revoga??o, membership/hierarquia, transa??es, locks equivalentes, expectedVersion, BusinessEvent at?mico, Clock/Luxon/IANA/corte operacional e testes repetitivos. C6/C7 s?o aplica??es conhecidas, n?o aulas obrigat?rias.
 N?cleos novos: C8 primeira execu??o concorrente (lock tarefa/revalida??o/vers?o, intera??o nova com fechamento); C9 primeiro job idempotente/reconcilia??o/restart; C10 primeiro fluxo multipart?valida??o/processamento?storage privado?metadata?URL assinada; C11 primeiro UNIQUE parcial; C12 primeira agrega??o real. Depois automatizar equivalentes, preservando contratos MVP.
+Cad?ncia acordada: prioridade ? obter um backend MVP funcional para liberar o guarni-ai. Explicar e automatizar conceitos simples ou j? praticados; reservar implementa??o manual do usu?rio apenas para o primeiro n?cleo novo de alto valor. Ele pode assumir manualmente qualquer trecho adicional por escolha. Acelerar n?o reduz escopo, autoriza??o, integridade transacional ou testes.
 
 ## Detalhes sob demanda
 

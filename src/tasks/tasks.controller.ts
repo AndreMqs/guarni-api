@@ -35,18 +35,24 @@ export class TasksController {
 
   @Get()
   catalog(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Query() query: ListTaskCatalogQueryDto,
   ) {
-    return this.tasksService.catalog(unitId, query);
+    return this.tasksService.catalog({
+      requestingMembership: membership,
+      query,
+    });
   }
 
   @Get('by-date')
   byDate(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Query() query: TasksByDateQueryDto,
   ) {
-    return this.tasksService.byDate(unitId, query);
+    return this.tasksService.byDate({
+      requestingMembership: membership,
+      query,
+    });
   }
 
   @Get('today')
@@ -59,10 +65,13 @@ export class TasksController {
 
   @Get(':taskId')
   getById(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
   ) {
-    return this.tasksService.getById(unitId, taskId);
+    return this.tasksService.getById({
+      requestingMembership: membership,
+      taskId,
+    });
   }
 
   @Post()
@@ -76,20 +85,28 @@ export class TasksController {
 
   @Patch(':taskId')
   update(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
     @Body() dto: UpdateTaskDto,
   ) {
-    return this.tasksService.update(unitId, taskId, dto);
+    return this.tasksService.update({
+      requestingMembership: membership,
+      taskId,
+      dto,
+    });
   }
 
   @Post(':taskId/copies')
   copy(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
     @Body() dto: CopyTaskDto,
   ) {
-    return this.tasksService.copy(unitId, taskId, dto);
+    return this.tasksService.copy({
+      requestingMembership: membership,
+      taskId,
+      dto,
+    });
   }
 
   @Post(':taskId/takeover')
@@ -121,10 +138,13 @@ export class TasksController {
 
   @Get(':taskId/events')
   events(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
+    @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
   ) {
-    return this.tasksService.events(unitId, taskId);
+    return this.tasksService.events({
+      requestingMembership: membership,
+      taskId,
+    });
   }
 
   @Get(':taskId/corrections/:correctionId')

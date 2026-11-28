@@ -217,6 +217,74 @@ describe('POST /v1/units/:unitId/tasks', () => {
     }).expect(400);
   });
 
+  it('lists, details, updates, copies and returns the task timeline', async () => {
+    const { unitId, token } = await bootstrap();
+    const created = await createTask({
+      unitId,
+      token,
+      body: { title: 'Estoque de bebidas', dueTime: '17:00' },
+    }).expect(201);
+    const taskId = created.body.id as string;
+
+    await request(app.getHttpServer())
+      .get(`/v1/units/${unitId}/tasks`)
+      .set('Authorization', `Bearer ${token}`)
+      .query({ month: '2026-09', period: 'today', search: 'bebidas' })
+      .expect(200)
+      .expect(({ body }) => expect(body).toHaveLength(1));
+    await request(app.getHttpServer())
+      .get(`/v1/units/${unitId}/tasks/by-date`)
+      .set('Authorization', `Bearer ${token}`)
+      .query({ date: '2026-09-19' })
+      .expect(200)
+      .expect(({ body }) => expect(body[0].id).toBe(taskId));
+    await request(app.getHttpServer())
+      .get(`/v1/units/${unitId}/tasks/${taskId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.isOverdue).toBe(false);
+        expect(body.permissions.canEdit).toBe(true);
+      });
+    clock.now.mockReturnValue(new Date('2026-09-19T15:01:00.000Z'));
+    const updated = await request(app.getHttpServer())
+      .patch(`/v1/units/${unitId}/tasks/${taskId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ dueTime: '18:00', isEvidenceRequired: true, expectedVersion: 1 })
+      .expect(200);
+    expect(updated.body).toMatchObject({ dueTime: '18:00:00', version: 2 });
+    await request(app.getHttpServer())
+      .patch(`/v1/units/${unitId}/tasks/${taskId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ isEvidenceRequired: false, expectedVersion: 1 })
+      .expect(409);
+    const copied = await request(app.getHttpServer())
+      .post(`/v1/units/${unitId}/tasks/${taskId}/copies`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Estoque de bebidas - amanhã',
+        executionDate: '2026-09-20',
+        assignmentType: 'GENERAL',
+        isEvidenceRequired: false,
+      })
+      .expect(201);
+    expect(copied.body).toMatchObject({
+      sourceTaskId: taskId,
+      dueTime: '18:00:00',
+      isCommentEnabled: true,
+      version: 1,
+    });
+    await request(app.getHttpServer())
+      .get(`/v1/units/${unitId}/tasks/${taskId}/events`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200)
+      .expect(({ body }) =>
+        expect(
+          body.map((event: { eventType: string }) => event.eventType),
+        ).toEqual(['TASK_CREATED', 'TASK_UPDATED']),
+      );
+  });
+
   it('rolls back the task when its business event fails', async () => {
     const { unitId, token } = await bootstrap();
     const subscriber: EntitySubscriberInterface<BusinessEvent> = {

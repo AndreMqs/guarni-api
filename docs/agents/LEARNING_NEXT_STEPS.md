@@ -22,6 +22,12 @@ testes repetitivos podem ser automatizados. O mesmo vale para autoriza??o,
 transa??es, expectedVersion, eventos at?micos e locks equivalentes j? praticados.
 N?o aceleraremos removendo funcionalidades, autoriza??o ou garantias transacionais.
 
+**Cad?ncia atual:** a prioridade ? ter um backend MVP funcional cedo para liberar o
+trabalho do guarni-ai. Conceitos simples ou j? praticados recebem explica??o curta e
+s?o implementados/testados pela IA. Voc? implementa manualmente somente o primeiro
+n?cleo novo de alto valor; pode pedir qualquer outro trecho para fazer ? m?o. Acelerar
+n?o diminui o escopo, a autoriza??o, a integridade transacional nem a cobertura de testes.
+
 ## Estado e conceitos praticados
 
 | Etapa                | Entrega / aprendizado                                                                                                                                                                                 |
@@ -61,10 +67,10 @@ conflito de vers?o, BusinessEvent at?mico, rollback, concorr?ncia e preserva??o 
 dias hist?ricos. Pr?ximo: preparar tarefas com padr?es conhecidos e praticar no C8
 o primeiro n?cleo novo de execu??o concorrente; C7 j? foi incorporado aos eventos.
 
-Cria??o de tarefas j? est? entregue: permiss?o administrativa, GENERAL/PERSONAL,
-respons?vel ativo, data atual/futura, dueAt no timezone da unidade e TASK_CREATED
-na mesma transa??o. Ainda faltam leituras, edi??o e c?pia; takeover, execu??o e
-corre??o ficam reservados ao primeiro exerc?cio concorrente do C8.
+Gest?o administrativa de tarefas est? entregue: cria??o, cat?logo mensal, por data,
+detalhe, edi??o com expectedVersion, c?pia e timeline. Os eventos TASK_CREATED,
+TASK_UPDATED e TASK_COPIED s?o at?micos. Takeover e execu??o ficam reservados ao
+primeiro exerc?cio concorrente do C8; corre??o depende desse fluxo.
 
 ## Demais checkpoints
 

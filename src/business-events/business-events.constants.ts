@@ -31,6 +31,8 @@ export const businessEventTypes = {
   membershipRoleChanged: 'MEMBERSHIP_ROLE_CHANGED',
   unitSettingsUpdated: 'UNIT_SETTINGS_UPDATED',
   taskCreated: 'TASK_CREATED',
+  taskUpdated: 'TASK_UPDATED',
+  taskCopied: 'TASK_COPIED',
 } as const;
 
 export const businessEventSubjectTypes = {

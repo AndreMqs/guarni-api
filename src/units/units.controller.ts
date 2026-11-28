@@ -14,12 +14,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AccessTokenGuard } from '../auth/guards/access-token.guard.js';
-import { UnitMembershipGuard } from '../memberships/guards/unit-membership.guard.js';
-import { UpdateUnitSettingsDto } from './dto/update-unit-settings.dto.js';
-import { UnitsService } from './units.service.js';
 import { CurrentMembership } from '../memberships/decorators/current-membership.decorator.js';
 import { Membership } from '../memberships/entities/membership.entity.js';
+import { UnitMembershipGuard } from '../memberships/guards/unit-membership.guard.js';
 import { UnitContextResponseDto } from './dto/unit-context-response.dto.js';
+import { UpdateUnitSettingsDto } from './dto/update-unit-settings.dto.js';
+import { UnitsService } from './units.service.js';
 
 @ApiTags('units')
 @ApiBearerAuth()
@@ -28,9 +28,9 @@ import { UnitContextResponseDto } from './dto/unit-context-response.dto.js';
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
-  @Get('context')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   @ApiOkResponse({ type: UnitContextResponseDto })
+  @Get('context')
   getContext(
     @CurrentMembership() membership: Membership,
   ): Promise<UnitContextResponseDto> {

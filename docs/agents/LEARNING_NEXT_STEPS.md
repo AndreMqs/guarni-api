@@ -24,14 +24,14 @@ N?o aceleraremos removendo funcionalidades, autoriza??o ou garantias transaciona
 
 ## Estado e conceitos praticados
 
-| Etapa | Entrega / aprendizado |
-|---|---|
-| C1 ? Setup | Primeiro User + Unit + OWNER at?micos; token de setup, timingSafeEqual, advisory lock, rollback e concorr?ncia. |
-| C2 ? Senhas | Argon2, JWT, troca com senha atual, credentialVersion, update condicionado e revoga??o; token novo assinado dentro da transa??o. |
-| C3 ? Unidade | Guard de membership ativa, UUID validado, decorator e GET settings; isolamento entre unidades. |
-| C4 ? Papel | Hierarquia solicitante/alvo, lock pessimista da unidade, ?ltimo OWNER, expectedVersion, snapshots e primeiro BusinessEvent at?mico. |
+| Etapa                | Entrega / aprendizado                                                                                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1 ? Setup           | Primeiro User + Unit + OWNER at?micos; token de setup, timingSafeEqual, advisory lock, rollback e concorr?ncia.                                                                                       |
+| C2 ? Senhas          | Argon2, JWT, troca com senha atual, credentialVersion, update condicionado e revoga??o; token novo assinado dentro da transa??o.                                                                      |
+| C3 ? Unidade         | Guard de membership ativa, UUID validado, decorator e GET settings; isolamento entre unidades.                                                                                                        |
+| C4 ? Papel           | Hierarquia solicitante/alvo, lock pessimista da unidade, ?ltimo OWNER, expectedVersion, snapshots e primeiro BusinessEvent at?mico.                                                                   |
 | C5 ? Dia operacional | ClockService injet?vel, Luxon, timezone IANA e corte; 02:59 pertence ao dia anterior e 03:00 inicia o novo dia. OperationalDay preserva limites e trata cria??o concorrente pela constraint esperada. |
-| Repeti??es entregues | Listagem/detalhe de equipe com filtros, hierarquia, respostas p?blicas e Swagger. |
+| Repeti??es entregues | Listagem/detalhe de equipe com filtros, hierarquia, respostas p?blicas e Swagger.                                                                                                                     |
 
 Listagem/detalhe est?o commitados em e740b69; altera??o de papel em d3ba95e;
 refatora??o dos fluxos anteriores em 5ac347a. OWNER/MANAGER listam a equipe;
@@ -43,7 +43,7 @@ um OWNER ativo sem expor hash; o reset interativo gera senha e revoga tokens.
 A troca de senha foi confirmada no Swagger. Settings, altera??o de papel e leituras
 de equipe t?m testes automatizados; confirma??o manual ainda n?o registrada.
 
-?ltimos checks da aplica??o em 28/11/2026: **56 unit?rios e 73 E2E**, build,
+?ltimos checks da aplica??o em 28/11/2026: **60 unit?rios e 77 E2E**, build,
 tipos (src + test) e lint aprovados. E2E usam exclusivamente guarni_test.
 Scaffolds/rotas 501 n?o significam entrega pronta.
 
@@ -60,15 +60,15 @@ Pr?ximo checkpoint: C6 ? PATCH settings, sem novo n?cleo manual obrigat?rio.
 
 ## Demais checkpoints
 
-| Checkpoint | N?cleo que voc? implementa para aprender | Aplica??es automatizadas |
-|---|---|---|
-| C6 ? Configura??es/versionamento | Nenhum novo obrigat?rio: expectedVersion e update condicionado j? praticados. Explicar apenas se surgir problema novo de vig?ncia temporal. | PATCH settings, valida??es, autoriza??o, eventos e testes, respeitando limites hist?ricos dos dias. |
-| C7 ? Eventos | Primeiro BusinessEvent at?mico j? praticado no C4; n?o repetir a aula. | Eventos equivalentes nos demais fluxos, snapshots seguros e testes de rollback. |
-| C8 ? Execu??o concorrente | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Takeover, outras execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
-| C9 ? Scheduler/reconcilia??o | Primeiro job idempotente com @nestjs/schedule, fechamento atrasado e recupera??o ap?s restart. | Jobs derivados, integra??o da reconcilia??o e repeti??es de testes. |
-| C10 ? Fotos/storage | Primeiro fluxo completo: multipart, valida??o, processamento de imagem, storage privado, metadata no banco e leitura por URL assinada. | Substitui??o, reten??o, limpeza de ?rf?s e varia??es; unicidade da evid?ncia depende do n?cleo C11. |
-| C11 ? ?ndice parcial | Entender e criar o primeiro UNIQUE parcial para uma ?nica evid?ncia vigente por execu??o. | Aplica??es equivalentes e ?ndices comuns sem novas aulas obrigat?rias. |
-| C12 ? Agrega??es | Uma agrega??o real com QueryBuilder/SQL, entendendo como produz a m?trica. | Dashboard, hist?rico di?rio/mensal e agrega??es semelhantes. |
+| Checkpoint                       | N?cleo que voc? implementa para aprender                                                                                                                                                                                               | Aplica??es automatizadas                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| C6 ? Configura??es/versionamento | Nenhum novo obrigat?rio: expectedVersion e update condicionado j? praticados. Explicar apenas se surgir problema novo de vig?ncia temporal.                                                                                            | PATCH settings, valida??es, autoriza??o, eventos e testes, respeitando limites hist?ricos dos dias.                      |
+| C7 ? Eventos                     | Primeiro BusinessEvent at?mico j? praticado no C4; n?o repetir a aula.                                                                                                                                                                 | Eventos equivalentes nos demais fluxos, snapshots seguros e testes de rollback.                                          |
+| C8 ? Execu??o concorrente        | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Takeover, outras execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
+| C9 ? Scheduler/reconcilia??o     | Primeiro job idempotente com @nestjs/schedule, fechamento atrasado e recupera??o ap?s restart.                                                                                                                                         | Jobs derivados, integra??o da reconcilia??o e repeti??es de testes.                                                      |
+| C10 ? Fotos/storage              | Primeiro fluxo completo: multipart, valida??o, processamento de imagem, storage privado, metadata no banco e leitura por URL assinada.                                                                                                 | Substitui??o, reten??o, limpeza de ?rf?s e varia??es; unicidade da evid?ncia depende do n?cleo C11.                      |
+| C11 ? ?ndice parcial             | Entender e criar o primeiro UNIQUE parcial para uma ?nica evid?ncia vigente por execu??o.                                                                                                                                              | Aplica??es equivalentes e ?ndices comuns sem novas aulas obrigat?rias.                                                   |
+| C12 ? Agrega??es                 | Uma agrega??o real com QueryBuilder/SQL, entendendo como produz a m?trica.                                                                                                                                                             | Dashboard, hist?rico di?rio/mensal e agrega??es semelhantes.                                                             |
 
 A numera??o organiza o aprendizado; depend?ncias do produto orientam a execu??o.
 Cada etapa automatiza o que j? sabemos e reserva s? o problema novo para pr?tica.

@@ -4,7 +4,7 @@ import {
   type MembershipRole,
 } from '../../memberships/memberships.constants.js';
 
-class UnitContextUnitDto {
+class UnitContextUnitResponseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -14,11 +14,11 @@ class UnitContextUnitDto {
   @ApiProperty({ example: 'America/Sao_Paulo' })
   timezone!: string;
 
-  @ApiProperty({ example: '03:00:00' })
+  @ApiProperty({ example: '03:00' })
   closingTime!: string;
 }
 
-class UnitContextMembershipDto {
+class UnitContextMembershipResponseDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -26,7 +26,7 @@ class UnitContextMembershipDto {
   role!: MembershipRole;
 }
 
-class UnitContextPermissionsDto {
+class UnitContextPermissionsResponseDto {
   @ApiProperty()
   canManageTasks!: boolean;
 
@@ -46,8 +46,8 @@ class UnitContextPermissionsDto {
   canCorrectAnyExecution!: boolean;
 }
 
-class UnitContextOperationalDayDto {
-  @ApiProperty({ example: '2026-09-19' })
+class UnitContextOperationalDayResponseDto {
+  @ApiProperty({ format: 'date', example: '2026-09-18' })
   date!: string;
 
   @ApiProperty({ format: 'date-time' })
@@ -61,17 +61,17 @@ class UnitContextOperationalDayDto {
 }
 
 export class UnitContextResponseDto {
-  @ApiProperty({ type: UnitContextUnitDto })
-  unit!: UnitContextUnitDto;
+  @ApiProperty({ type: UnitContextUnitResponseDto })
+  unit!: UnitContextUnitResponseDto;
 
-  @ApiProperty({ type: UnitContextMembershipDto })
-  membership!: UnitContextMembershipDto;
+  @ApiProperty({ type: UnitContextMembershipResponseDto })
+  membership!: UnitContextMembershipResponseDto;
 
-  @ApiProperty({ type: UnitContextPermissionsDto })
-  permissions!: UnitContextPermissionsDto;
+  @ApiProperty({ type: UnitContextPermissionsResponseDto })
+  permissions!: UnitContextPermissionsResponseDto;
 
-  @ApiProperty({ type: UnitContextOperationalDayDto })
-  operationalDay!: UnitContextOperationalDayDto;
+  @ApiProperty({ type: UnitContextOperationalDayResponseDto })
+  operationalDay!: UnitContextOperationalDayResponseDto;
 
   @ApiProperty({ format: 'date-time' })
   serverTime!: string;

@@ -12,7 +12,10 @@ import {
   usernameAllowedCharactersPattern,
   userValidationMessages,
 } from '../../users/users.constants.js';
-import { unitFieldLimits } from '../../units/units.constants.js';
+import {
+  unitFieldLimits,
+  unitValidationMessages,
+} from '../../units/units.constants.js';
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -58,7 +61,7 @@ export class SetupOwnerDto {
   @ApiPropertyOptional({ example: 'America/Sao_Paulo' })
   @IsOptional()
   @IsString()
-  @IsTimeZone({ message: 'timezone deve ser um fuso IANA válido.' })
+  @IsTimeZone({ message: unitValidationMessages.invalidTimezone })
   timezone?: string;
 
   @ApiPropertyOptional({ example: '03:00' })

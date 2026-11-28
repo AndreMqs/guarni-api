@@ -10,12 +10,12 @@ import { setupApp } from '../src/app.setup.js';
 import { User } from '../src/users/entities/user.entity.js';
 import { Unit } from '../src/units/entities/unit.entity.js';
 import { Membership } from '../src/memberships/entities/membership.entity.js';
+import { OperationalDay } from '../src/operational-days/entities/operational-day.entity.js';
 import { SETUP_LOCK_KEY } from '../src/setup/setup.constants.js';
 import type { SetupOwnerDto } from '../src/setup/dto/setup-owner.dto.js';
 import { resetOwnerPassword } from '../src/admin/reset-owner-password.js';
 import { listUsers } from '../src/admin/list-users.js';
 import { JwtService } from '@nestjs/jwt';
-import { OperationalDay } from '../src/operational-days/entities/operational-day.entity.js';
 import { ClockService } from '../src/clock/clock.service.js';
 
 describe('POST /v1/setup/owner (PostgreSQL)', () => {
@@ -521,6 +521,7 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
     { ...dto, password: 'short' },
     { ...dto, unitName: '  ' },
     { ...dto, role: 'OWNER' },
+    { ...dto, timezone: 'Invalid/Timezone' },
     { ...dto, closingTime: '25:00' },
     { ...dto, timezone: 'Invalid/Timezone' },
   ])('rejects invalid input without writing: %j', async (body) => {

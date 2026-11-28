@@ -4,7 +4,8 @@ import {
   NotImplementedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import type { Repository } from 'typeorm';
+import { ClockService } from '../clock/clock.service.js';
 import type { Membership } from '../memberships/entities/membership.entity.js';
 import {
   membershipRoles,
@@ -24,21 +25,23 @@ export class UnitsService {
     @InjectRepository(Unit)
     private readonly unitRepository: Repository<Unit>,
     private readonly operationalDaysService: OperationalDaysService,
+    private readonly clockService: ClockService,
   ) {}
 
-  async getContext(membership: Membership): Promise<UnitContextResponseDto> {
-    const unit = await this.unitRepository.findOneBy({ id: membership.unitId });
+  async getContext(
+    requestingMembership: Membership,
+  ): Promise<UnitContextResponseDto> {
+    const unit = await this.unitRepository.findOneBy({
+      id: requestingMembership.unitId,
+    });
 
     if (!unit) {
       throw new NotFoundException(unitsErrorMessages.unityNotFound);
     }
 
-    const { operationalDay, serverTime } =
-      await this.operationalDaysService.getOrCreateCurrentDay({
-        unitId: unit.id,
-        timezone: unit.timezone,
-        closingTime: unit.closingTime,
-      });
+    const serverTime = this.clockService.now();
+    const operationalDay =
+      await this.operationalDaysService.getOrCreateCurrentDay(unit, serverTime);
 
     return {
       unit: {
@@ -48,10 +51,10 @@ export class UnitsService {
         closingTime: unit.closingTime,
       },
       membership: {
-        id: membership.id,
-        role: membership.role,
+        id: requestingMembership.id,
+        role: requestingMembership.role,
       },
-      permissions: this.getPermissions(membership.role),
+      permissions: this.getPermissions(requestingMembership.role),
       operationalDay: {
         date: operationalDay.date,
         opensAt: operationalDay.opensAt.toISOString(),
@@ -85,35 +88,16 @@ export class UnitsService {
   }
 
   private getPermissions(role: MembershipRole): UnitContextPermissions {
-    if (role === membershipRoles.owner) {
-      return {
-        canManageTasks: true,
-        canManageUsers: true,
-        canManageOwnersAndManagers: true,
-        canManageSettings: true,
-        canViewAudit: true,
-        canCorrectAnyExecution: true,
-      };
-    }
-
-    if (role === membershipRoles.manager) {
-      return {
-        canManageTasks: true,
-        canManageUsers: true,
-        canManageOwnersAndManagers: false,
-        canManageSettings: true,
-        canViewAudit: false,
-        canCorrectAnyExecution: true,
-      };
-    }
+    const isOwner = role === membershipRoles.owner;
+    const isManagement = isOwner || role === membershipRoles.manager;
 
     return {
-      canManageTasks: false,
-      canManageUsers: false,
-      canManageOwnersAndManagers: false,
-      canManageSettings: false,
-      canViewAudit: false,
-      canCorrectAnyExecution: false,
+      canManageTasks: isManagement,
+      canManageUsers: isManagement,
+      canManageOwnersAndManagers: isOwner,
+      canManageSettings: isManagement,
+      canViewAudit: isOwner,
+      canCorrectAnyExecution: isManagement,
     };
   }
 }

@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
+import type { ClockService } from '../clock/clock.service.js';
 import type { Membership } from '../memberships/entities/membership.entity.js';
 import {
   membershipRoles,
@@ -32,19 +33,18 @@ describe('UnitsService context', () => {
   let operationalDaysService: {
     getOrCreateCurrentDay: ReturnType<typeof vi.fn>;
   };
+  const clockService = { now: vi.fn(() => serverTime) };
   let service: UnitsService;
 
   beforeEach(() => {
     repository = { findOneBy: vi.fn().mockResolvedValue(unit) };
     operationalDaysService = {
-      getOrCreateCurrentDay: vi.fn().mockResolvedValue({
-        operationalDay,
-        serverTime,
-      }),
+      getOrCreateCurrentDay: vi.fn().mockResolvedValue(operationalDay),
     };
     service = new UnitsService(
       repository as unknown as Repository<Unit>,
       operationalDaysService as unknown as OperationalDaysService,
+      clockService as unknown as ClockService,
     );
   });
 
@@ -102,11 +102,10 @@ describe('UnitsService context', () => {
       },
       serverTime: serverTime.toISOString(),
     });
-    expect(operationalDaysService.getOrCreateCurrentDay).toHaveBeenCalledWith({
-      unitId: unit.id,
-      timezone: unit.timezone,
-      closingTime: unit.closingTime,
-    });
+    expect(operationalDaysService.getOrCreateCurrentDay).toHaveBeenCalledWith(
+      unit,
+      serverTime,
+    );
   });
 
   it('fails if the authorized unit no longer exists', async () => {

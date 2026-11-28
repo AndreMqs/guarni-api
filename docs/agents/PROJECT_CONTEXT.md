@@ -1,15 +1,17 @@
 # Contexto rápido — 2026-11-28
 
 ## Estado / próxima ação
+
 Guarni: checklist operacional de restaurantes. Repositório guarni-api; guarni-web separado, fora do escopo atual.
 FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por unidade+GET settings; CLIs listar/reset.
 C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
 C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado. PRÓXIMO: C6 PATCH settings; conceitos equivalentes já automatizáveis.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
 PENDENTE: PATCH settings, cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 56 unitários + 73 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C5 adicionou 10 unitários e 5 E2E. Leitura/equipe e settings manual sem confirmação. Listagem/detalhe commitados em e740b69; C5 ainda sem commit.
+VALIDAÇÃO atual: 60 unitários + 77 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C5 adicionou 14 unitários e 9 E2E sobre a base anterior. Leitura/equipe e settings manual sem confirmação. Listagem/detalhe commitados em e740b69; C5 local em 41d03e9, consolidado com os commits remotos d60f587, 9167d8f e 41be382; merge aguardando commit.
 
 ## Stack / mapa
+
 Node24/Nest12/TS ESM NodeNext/TypeORM/PG17/Argon2id/JWT/Luxon/Vitest/Supertest. Versões: package.json/lock.
 API=/v1; Swagger=/docs; saúde=/v1/health. Controllers=HTTP, services=negócio, DTO=entrada, entity=banco. Imports .js; código inglês, mensagens PT-BR em constants; ValidationPipe+Swagger.
 Organização em qualquer arquivo: responsabilidades nomeadas; lógica do domínio privada/local, utils somente para lógica independente reutilizável. Regra geral em AGENTS.md.
@@ -18,6 +20,7 @@ Revisão C1–C4: login/me/senha, setup, JWT, usuários e CLIs separados em resp
 Auth: src/auth/; setup: src/setup/; autorização: src/memberships/guards/ e decorators/; settings: src/units/; CLIs: src/admin/; migrations: src/database/.
 
 ## Invariantes
+
 - synchronize=false; migrations com literais históricos/constraints nomeadas; registrar entity em database/data-source.ts. Mesmo manager nas transações; rollback real; concorrência exige lock/update condicionado.
 - Username único/normalizado; senha somente hash. Setup usa X-Setup-Token/timingSafeEqual/advisory lock; unidade existente→409.
 - Login exige vínculo ativo. JWT contém sub/credentialVersion; guard consulta usuário/versão. Troca exige senha atual, atualiza hash+versão condicionados e assina token na transação. Reset também revoga.
@@ -27,6 +30,7 @@ Auth: src/auth/; setup: src/setup/; autorização: src/memberships/guards/ e dec
 - .env/Joi; nunca expor segredos/hashes. Docker volume persistente; Stop não apaga. Railway planejado, não confirmado. Testes só guarni_test; E2E serializados entre suites.
 
 ## Comandos
+
 Dev: npm run start:dev
 Checks: npm run build / npm run lint / npm test / npm run test:e2e
 Format: npx prettier --write <arquivos>
@@ -35,11 +39,13 @@ Admin: npm run admin:list-users / npm run owner:reset-password -- <username>
 Reset é interativo e imprime senha: não logar. Build Nest exclui tipos dos testes; conferir separadamente no marco relevante. Sem reinstalação automática.
 
 ## Aprendizagem local / automa??o
+
 Regra: aprender uma vez, automatizar repeti??es. Em cada checkpoint: identificar n?cleo novo?explicar/preparar scaffold?usu?rio implementa/revisa?confirma entendimento?IA completa repeti??es/testa/atualiza docs. N?o tornar checkpoint inteiro manual.
 Aprendido=exemplo real implementado + entende motivo + consegue explicar papel no fluxo; registrar confirma??o, n?o inferir s? por c?digo salvo. Combina??o com problema novo exige novo n?cleo guiado.
 Automatiz?veis: Nest/DI/DTO/Swagger/valida??es, TypeORM/queries/CRUD/filtros/responses, migrations comuns, Argon2/JWT/revoga??o, membership/hierarquia, transa??es, locks equivalentes, expectedVersion, BusinessEvent at?mico, Clock/Luxon/IANA/corte operacional e testes repetitivos. C6/C7 s?o aplica??es conhecidas, n?o aulas obrigat?rias.
 N?cleos novos: C8 primeira execu??o concorrente (lock tarefa/revalida??o/vers?o, intera??o nova com fechamento); C9 primeiro job idempotente/reconcilia??o/restart; C10 primeiro fluxo multipart?valida??o/processamento?storage privado?metadata?URL assinada; C11 primeiro UNIQUE parcial; C12 primeira agrega??o real. Depois automatizar equivalentes, preservando contratos MVP.
 
 ## Detalhes sob demanda
+
 docs/MVP_SPEC.md: única especificação detalhada; buscar seção por assunto, não ler inteiro. Contratos futuros, não prova de implementação. Código atual confirma o estado.
 LEARNING_NEXT_STEPS.md=guia humano; não necessário para retomar. AGENTS.override.md=local ignorado; AGENTS.md=versionado. Não implementar outros checkpoints por haver scaffold.

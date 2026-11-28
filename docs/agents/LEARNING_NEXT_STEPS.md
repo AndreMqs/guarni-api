@@ -1,129 +1,100 @@
-﻿# Guarni — progresso e próximos passos
+# Guarni ? progresso e pr?ximos passos
 
-Atualizado em 04/10/2026. Este guia é para você acompanhar o aprendizado.
-A IA retoma o trabalho pelo PROJECT_CONTEXT.md; as regras de colaboração ficam
-nos arquivos AGENTS. Este documento não precisa ser carregado pelo agente.
+Atualizado em 28/11/2026. Guia humano; a IA retoma pelo PROJECT_CONTEXT.md.
+Contratos e regras do produto: [MVP_SPEC.md](../MVP_SPEC.md), por assunto.
 
-## Onde estamos
+## Estrat?gia
 
-Concluímos os quatro primeiros checkpoints pelo fluxo de alteração de papel. A API já cria a primeira unidade e seu
-proprietário, autentica usuários, troca senhas, invalida tokens antigos e verifica
-se a pessoa pode acessar uma unidade. A leitura de configurações já funciona.
+**Aprender uma vez, automatizar as repeti??es, entregar o MVP mais r?pido.**
+Voc? implementa manualmente o primeiro exemplo relevante de cada conceito novo.
+Depois de pratic?-lo, entender seu motivo e conseguir explicar seu papel no fluxo,
+confirmamos o entendimento e suas repeti??es passam a ser autom?ticas.
+C?digo salvo ou teste passando, sozinho, n?o comprova entendimento.
 
-Isso ainda não significa que todo o MVP está pronto: várias rotas têm DTOs,
-controllers e entidades preparados, mas os services continuam retornando 501.
-Esses marcadores serão substituídos conforme implementarmos e testarmos as regras.
+Cada checkpoint separa n?cleo did?tico e aplica??es. A IA explica o problema,
+prepara o scaffold, orienta sua implementa??o e revisa com voc?. Ap?s sua confirma??o,
+completa automaticamente as repeti??es necess?rias, executa os testes pertinentes
+e atualiza contexto e guia. N?o repetiremos exerc?cios s? por aparecerem em outro m?dulo.
+Uma combina??o que cria um problema novo exige explica??o e pr?tica desse n?cleo novo.
 
-### 1. Setup seguro — concluído
+Controllers, m?dulos, DTOs, Swagger, queries simples, CRUDs, filtros, responses e
+testes repetitivos podem ser automatizados. O mesmo vale para autoriza??o,
+transa??es, expectedVersion, eventos at?micos e locks equivalentes j? praticados.
+N?o aceleraremos removendo funcionalidades, autoriza??o ou garantias transacionais.
 
-Você implementou POST /v1/setup/owner com X-Setup-Token. User, Unit e Membership
-OWNER são criados na mesma transação. Uma falha reverte tudo; o advisory lock
-impede dois bootstraps simultâneos. Uma unidade existente bloqueia novo setup.
+## Estado e conceitos praticados
 
-Praticamos transação, commit, rollback e concorrência. O token de setup autoriza
-o primeiro cadastro; ele não recupera contas nem permite repetir o bootstrap.
-
-### 2. Senha e revogação — concluído
-
-O guard confere o JWT e compara credentialVersion com o usuário no banco.
-PUT /v1/auth/password exige a senha atual, grava o novo hash e incrementa a versão.
-A resposta traz um novo accessToken; os antigos deixam de autorizar novas requisições.
-
-A atualização condicionada à versão evita que duas trocas simultâneas se
-sobrescrevam. Se a assinatura do novo token falhar, a transação reverte a mudança.
-Você confirmou a troca e o uso do novo token no Swagger.
-
-Também existem comandos administrativos:
-
-```powershell
-npm run admin:list-users
-npm run owner:reset-password -- username.do.owner
-```
-
-O primeiro identifica as contas sem expor hashes. O segundo exige OWNER ativo,
-confirma o alvo e mostra uma nova senha após gravá-la. Ele também invalida tokens
-anteriores. A senha gerada não expira e não há troca obrigatória no primeiro login.
-
-### 3. Acesso por unidade — concluído
-
-AccessTokenGuard identifica a pessoa; UnitMembershipGuard verifica seu vínculo
-ativo com a unidade da URL. O guard valida o UUID, consulta os três critérios
-juntos e anexa a membership à request. @CurrentMembership entrega esse contexto
-ao controller. GET /v1/units/:unitId/settings usa a unidade autorizada.
-
-Testamos acesso permitido, ausência de token, UUID inválido, outra unidade,
-vínculo de outra pessoa e vínculo inativo. A confirmação manual de settings no
-Swagger ainda não foi registrada; o teste automatizado passou.
-
-## 4. Hierarquia e último OWNER — alteração de papel validada
-
-Ter acesso à unidade não significa poder administrar qualquer pessoa nela.
-OWNER administra os três papéis; MANAGER administra somente EMPLOYEE.
-Além disso, a unidade nunca pode ficar sem um OWNER ativo.
-
-Você implementou a alteração de papel: verificamos solicitante/alvo, bloqueamos
-a unidade e preservamos o último OWNER sob concorrência. A versão evita
-sobrescrever dados antigos. O primeiro evento de negócio registra autor, alvo
-e snapshots na mesma transação; se ele falhar, a alteração também é desfeita.
-
-Os 17 novos E2E verificam permissões, isolamento entre unidades, versões,
-donos concorrentes e rollback. A resposta contém apenas id, role e version,
-com documentação no Swagger. A verificação manual ainda não foi registrada.
-
-Arquivos de partida: src/memberships/memberships.service.ts, controller e DTOs.
-Listagem e detalhe de equipe foram implementados automaticamente como repetição
-dos conceitos praticados. GET memberships aceita search, isActive e role;
-OWNER/MANAGER listam todos os papéis da unidade. No detalhe, OWNER acessa todos
-e MANAGER somente EMPLOYEE. As respostas não expõem credenciais e estão no Swagger.
-Os dez novos cenários de teste cobrem filtros, permissões e isolamento.
-Cadastro, desativação, reativação e reset pela API de equipe continuam pendentes.
-
-## Depois disso
-
-| Checkpoint | Problema que vamos resolver |
+| Etapa | Entrega / aprendizado |
 |---|---|
-| 5. Dia operacional | Calcular o dia que fecha às 03:00, usando timezone IANA, Luxon e relógio testável. |
-| 6. expectedVersion | Impedir que duas telas sobrescrevam configurações; aprofundar a atualização condicionada já praticada na senha. |
-| 7. Eventos de negócio | Gravar alteração e histórico before/after na mesma transação, sem apagar eventos anteriores. |
-| 8. Execução concorrente | Coordenar execução, takeover e fechamento, validando novamente o estado sob lock. |
-| 9. Scheduler | Fechar dias de forma idempotente e recuperar trabalho após reinícios. |
-| 10. Fotos e storage | Receber multipart, validar/processar imagens e usar storage privado com URLs assinadas. |
-| 11. Índice parcial | Garantir no banco somente uma evidência vigente por execução. |
-| 12. Dashboard/histórico | Usar agregações para produzir resumos e métricas. |
+| C1 ? Setup | Primeiro User + Unit + OWNER at?micos; token de setup, timingSafeEqual, advisory lock, rollback e concorr?ncia. |
+| C2 ? Senhas | Argon2, JWT, troca com senha atual, credentialVersion, update condicionado e revoga??o; token novo assinado dentro da transa??o. |
+| C3 ? Unidade | Guard de membership ativa, UUID validado, decorator e GET settings; isolamento entre unidades. |
+| C4 ? Papel | Hierarquia solicitante/alvo, lock pessimista da unidade, ?ltimo OWNER, expectedVersion, snapshots e primeiro BusinessEvent at?mico. |
+| C5 ? Dia operacional | ClockService injet?vel, Luxon, timezone IANA e corte; 02:59 pertence ao dia anterior e 03:00 inicia o novo dia. OperationalDay preserva limites e trata cria??o concorrente pela constraint esperada. |
+| Repeti??es entregues | Listagem/detalhe de equipe com filtros, hierarquia, respostas p?blicas e Swagger. |
 
-Integração com guarni-web fica para depois da preparação do backend.
-As bibliotecas novas serão introduzidas na etapa correspondente.
+Listagem/detalhe est?o commitados em e740b69; altera??o de papel em d3ba95e;
+refatora??o dos fluxos anteriores em 5ac347a. OWNER/MANAGER listam a equipe;
+no detalhe, MANAGER s? acessa EMPLOYEE. Cadastro, reativa??o, desativa??o com
+reatribui??o e reset pela API de equipe ainda est?o pendentes.
 
-Os contratos completos ficam em [MVP_SPEC.md](../MVP_SPEC.md), para consulta
-quando chegarmos a cada funcionalidade. Este guia acompanha a aprendizagem;
-PROJECT_CONTEXT.md resume o estado para a IA. O levantamento antigo das APIs
-foi consolidado na especificação, sem manter dois planos concorrentes.
+J? existem admin:list-users e owner:reset-password: identificam contas e recuperam
+um OWNER ativo sem expor hash; o reset interativo gera senha e revoga tokens.
+A troca de senha foi confirmada no Swagger. Settings, altera??o de papel e leituras
+de equipe t?m testes automatizados; confirma??o manual ainda n?o registrada.
 
-## Como seguimos
+?ltimos checks da aplica??o em 28/11/2026: **56 unit?rios e 73 E2E**, build,
+tipos (src + test) e lint aprovados. E2E usam exclusivamente guarni_test.
+Scaffolds/rotas 501 n?o significam entrega pronta.
 
-Em qualquer arquivo trabalhado, separamos responsabilidades em funções com nomes
-descritivos. Regras específicas ficam em métodos privados ou funções locais;
-utils recebe lógica independente do domínio e reutilizável. Evitamos criar funções
-sem ganho de clareza. Essa organização preserva o comportamento e a transação.
-Funções, métodos e construtores terão no máximo três parâmetros; quando precisarem
-de mais informações, receberão um objeto tipado com nomes descritivos. As chamadas
-de updateRole, persistRoleUpdate e recordRoleChangeEvent já seguem essa regra,
-com o objeto explícito na assinatura e desestruturação dentro do corpo.
-Revisamos também os fluxos anteriores: login, /auth/me, troca de senha, setup,
-validação do JWT, usuários e comandos administrativos. Separamos validação,
-persistência e montagem das respostas sem alterar seus contratos. Rotinas curtas
-continuam diretas; funcionalidades futuras permanecem para seus checkpoints.
+## C5 conclu?do ? Dia operacional e timezone
 
-Conceitos novos são explicados em passos pequenos e você escreve o núcleo.
-Depois da primeira prática, repetições e testes autorizados podem ser automatizados.
-Durante a escrita, a revisão é por leitura. Formatação e verificações pesadas
-ficam para um fluxo pronto para testar, executar ou preparar para commit.
+**N?cleo praticado:** voc? criou ClockService injet?vel e usou Luxon para interpretar
+o instante no timezone IANA da unidade. Confirmou que o timezone configurado evita
+depender do fuso do processo Node e aplicou o corte: 02:59 pertence ao dia anterior;
+03:00 inicia o novo dia.
 
-Última validação: 46 testes unitários e 68 E2E passaram, além de build,
-tipos (incluindo testes) e lint. A checagem estrutural também confirmou o limite
-de três parâmetros em src e test. Esses checks passaram novamente após a entrega
-da listagem e do detalhe. Este incremento ainda não foi commitado.
-Os E2E usam e limpam guarni_test; não devem apontar para dados reais.
+**Automatizado:** cria??o/consulta concorrente de OperationalDay, limites hist?ricos,
+GET context, permiss?es, DTO/Swagger, valida??o IANA no setup e testes unit?rios/E2E.
+Pr?ximo checkpoint: C6 ? PATCH settings, sem novo n?cleo manual obrigat?rio.
 
-Para conferir manualmente: iniciar a API, abrir /docs, fazer login, usar Authorize
-e obter o unitId em /v1/auth/me. Após trocar a senha, substituir o token no Swagger.
+## Demais checkpoints
+
+| Checkpoint | N?cleo que voc? implementa para aprender | Aplica??es automatizadas |
+|---|---|---|
+| C6 ? Configura??es/versionamento | Nenhum novo obrigat?rio: expectedVersion e update condicionado j? praticados. Explicar apenas se surgir problema novo de vig?ncia temporal. | PATCH settings, valida??es, autoriza??o, eventos e testes, respeitando limites hist?ricos dos dias. |
+| C7 ? Eventos | Primeiro BusinessEvent at?mico j? praticado no C4; n?o repetir a aula. | Eventos equivalentes nos demais fluxos, snapshots seguros e testes de rollback. |
+| C8 ? Execu??o concorrente | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Takeover, outras execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
+| C9 ? Scheduler/reconcilia??o | Primeiro job idempotente com @nestjs/schedule, fechamento atrasado e recupera??o ap?s restart. | Jobs derivados, integra??o da reconcilia??o e repeti??es de testes. |
+| C10 ? Fotos/storage | Primeiro fluxo completo: multipart, valida??o, processamento de imagem, storage privado, metadata no banco e leitura por URL assinada. | Substitui??o, reten??o, limpeza de ?rf?s e varia??es; unicidade da evid?ncia depende do n?cleo C11. |
+| C11 ? ?ndice parcial | Entender e criar o primeiro UNIQUE parcial para uma ?nica evid?ncia vigente por execu??o. | Aplica??es equivalentes e ?ndices comuns sem novas aulas obrigat?rias. |
+| C12 ? Agrega??es | Uma agrega??o real com QueryBuilder/SQL, entendendo como produz a m?trica. | Dashboard, hist?rico di?rio/mensal e agrega??es semelhantes. |
+
+A numera??o organiza o aprendizado; depend?ncias do produto orientam a execu??o.
+Cada etapa automatiza o que j? sabemos e reserva s? o problema novo para pr?tica.
+Cadastro/reativa??o/reset de equipe, tarefas e demais endpoints com padr?es conhecidos
+n?o exigem sess?es manuais de CRUD. Respeitar depend?ncias: por exemplo, desativa??o
+com reatribui??o exige tarefas operacionais. Nenhum contrato ? descartado para acelerar.
+
+## Marcos de produto
+
+**Marco A ? Backend MVP funcional:** completar equipe, dia operacional, tarefas,
+execu??o, fechamento, evid?ncias, corre??es, dashboard, hist?rico e auditoria conforme
+MVP_SPEC. Preservar o escopo acordado; exporta??o de auditoria continua fora do MVP.
+
+**Marco B ? Integra??o frontend, s? ap?s A:** substituir mocks por HTTP, integrar
+sess?o/unidades/memberships, IDs e vers?es reais, arquivos/evidenceId, erros e validar
+os fluxos ponta a ponta. Preservar view ? hook ? api/adaptador ? HTTP; ajustes pontuais
+somente nessa fase. **guarni-web permanece congelado agora.**
+
+## Organiza??o e valida??o
+
+Fun??es com responsabilidades claras; l?gica espec?fica privada/local, l?gica
+independente reutiliz?vel em utils. M?ximo tr?s par?metros; acima disso, objeto
+tipado expl?cito na assinatura e desestrutura??o no corpo. Evitar fragmenta??o trivial.
+
+Durante a escrita: revis?o por leitura/diff. Formata??o, build e checks pertinentes
+quando completarmos fluxo para testar/rodar/commit. Atualizar documentos ao concluir
+fluxos/checkpoints e antes de commits, sem di?rio nem supor aprendizado n?o confirmado.
+Seguran?a, autoriza??o, consist?ncia e testes s?o crit?rios de entrega. Commit e deploy
+continuam dependendo de pedido; os marcos n?o autorizam publica??o autom?tica.

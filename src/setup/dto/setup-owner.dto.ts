@@ -1,6 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Length, Matches } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsTimeZone,
+  Length,
+  Matches,
+} from 'class-validator';
 import {
   userFieldLimits,
   usernameAllowedCharactersPattern,
@@ -52,6 +58,7 @@ export class SetupOwnerDto {
   @ApiPropertyOptional({ example: 'America/Sao_Paulo' })
   @IsOptional()
   @IsString()
+  @IsTimeZone({ message: 'timezone deve ser um fuso IANA válido.' })
   timezone?: string;
 
   @ApiPropertyOptional({ example: '03:00' })

@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { DataSource, type Repository } from 'typeorm';
 import request from 'supertest';
-import type { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { setupApp } from './../src/app.setup.js';
 import { AppModule } from './../src/app.module.js';
 import { User } from './../src/users/entities/user.entity.js';

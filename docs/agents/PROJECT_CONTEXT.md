@@ -1,15 +1,16 @@
-﻿# Contexto rápido — 2026-10-04
+# Contexto rápido — 2026-11-28
 
 ## Estado / próxima ação
 Guarni: checklist operacional de restaurantes. Repositório guarni-api; guarni-web separado, fora do escopo atual.
 FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por unidade+GET settings; CLIs listar/reset.
-C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários. PRÓXIMO: C5 contexto/dia operacional; não antecipar implementação sem orientação.
+C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
+C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado. PRÓXIMO: C6 PATCH settings; conceitos equivalentes já automatizáveis.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
-PENDENTE: contexto/dia operacional, PATCH settings, cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 46 unitários + 68 E2E passando; build/lint e tipos src+test OK. 10 novos cenários de listagem/detalhe. Testes só guarni_test. Leitura/equipe e settings manual sem confirmação. Este incremento sem commit.
+PENDENTE: PATCH settings, cadastro/reativação/desativação/reset pela API de equipe, tarefas/execuções/evidências/auditoria; contratos/entities prontos não significam regra implementada. Preservar stubs 501.
+VALIDAÇÃO atual: 56 unitários + 73 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C5 adicionou 10 unitários e 5 E2E. Leitura/equipe e settings manual sem confirmação. Listagem/detalhe commitados em e740b69; C5 ainda sem commit.
 
 ## Stack / mapa
-Node24/Nest12/TS ESM NodeNext/TypeORM/PG17/Argon2id/JWT/Vitest/Supertest. Versões: package.json/lock.
+Node24/Nest12/TS ESM NodeNext/TypeORM/PG17/Argon2id/JWT/Luxon/Vitest/Supertest. Versões: package.json/lock.
 API=/v1; Swagger=/docs; saúde=/v1/health. Controllers=HTTP, services=negócio, DTO=entrada, entity=banco. Imports .js; código inglês, mensagens PT-BR em constants; ValidationPipe+Swagger.
 Organização em qualquer arquivo: responsabilidades nomeadas; lógica do domínio privada/local, utils somente para lógica independente reutilizável. Regra geral em AGENTS.md.
 Toda assinatura: máximo 3 parâmetros; acima disso, objeto explícito (params: Tipo), desestruturação no corpo. updateRole/persistRoleUpdate usam objetos; AuthService obtém repository pelo DataSource.
@@ -22,6 +23,7 @@ Auth: src/auth/; setup: src/setup/; autorização: src/memberships/guards/ e dec
 - Login exige vínculo ativo. JWT contém sub/credentialVersion; guard consulta usuário/versão. Troca exige senha atual, atualiza hash+versão condicionados e assina token na transação. Reset também revoga.
 - Guards JWT→membership(userId=request.user.sub,unitId=rota,isActive=true); validar UUID antes de query; contexto via @CurrentMembership. Validar mesma unidade e permissão por operação.
 - Hierarquia prevista: OWNER administra todos; MANAGER só EMPLOYEE; sempre ≥1 OWNER ativo. Auditoria global da unidade exclusiva de OWNER. Preservar histórico, sem hard-delete público.
+- Dia operacional usa ClockService e timezone IANA da unidade. Corte exato inicia o novo dia; antes dele pertence ao anterior. Persistir opensAt/closesAt; UNIQUE(unitId,date) + recarga apenas no 23505 da constraint esperada.
 - .env/Joi; nunca expor segredos/hashes. Docker volume persistente; Stop não apaga. Railway planejado, não confirmado. Testes só guarni_test; E2E serializados entre suites.
 
 ## Comandos
@@ -32,10 +34,11 @@ Migrations: npm run migration:show / npm run migration:run (disparam build)
 Admin: npm run admin:list-users / npm run owner:reset-password -- <username>
 Reset é interativo e imprime senha: não logar. Build Nest exclui tipos dos testes; conferir separadamente no marco relevante. Sem reinstalação automática.
 
-## Progresso de estudo (aplicar apenas no modo local)
-Usuário autorizou automatizar repetições dos conceitos praticados; listagem/detalhe implementados nesse modo. Conceitos novos (dia/fuso, scheduler, fotos/storage, agregações) continuam guiados.
-Praticados: Nest/DI/DTO/Swagger/Joi; TypeORM/migrations/constraints/23505; Argon2/JWT/testes; transações/advisory/timingSafeEqual/revogação/update condicionado; membership/decorator.
-Praticados no C4: lock pessimista/último OWNER, expectedVersion, snapshots e primeiro BusinessEvent atômico. Novos/aprofundar: C5 Luxon/Clock/dia; C6 settings; C7 eventos nos demais fluxos; C8 execução/fechamento; C9 scheduler; C10 multipart/sharp/S3; C11 índice parcial; C12 agregações.
+## Aprendizagem local / automa??o
+Regra: aprender uma vez, automatizar repeti??es. Em cada checkpoint: identificar n?cleo novo?explicar/preparar scaffold?usu?rio implementa/revisa?confirma entendimento?IA completa repeti??es/testa/atualiza docs. N?o tornar checkpoint inteiro manual.
+Aprendido=exemplo real implementado + entende motivo + consegue explicar papel no fluxo; registrar confirma??o, n?o inferir s? por c?digo salvo. Combina??o com problema novo exige novo n?cleo guiado.
+Automatiz?veis: Nest/DI/DTO/Swagger/valida??es, TypeORM/queries/CRUD/filtros/responses, migrations comuns, Argon2/JWT/revoga??o, membership/hierarquia, transa??es, locks equivalentes, expectedVersion, BusinessEvent at?mico, Clock/Luxon/IANA/corte operacional e testes repetitivos. C6/C7 s?o aplica??es conhecidas, n?o aulas obrigat?rias.
+N?cleos novos: C8 primeira execu??o concorrente (lock tarefa/revalida??o/vers?o, intera??o nova com fechamento); C9 primeiro job idempotente/reconcilia??o/restart; C10 primeiro fluxo multipart?valida??o/processamento?storage privado?metadata?URL assinada; C11 primeiro UNIQUE parcial; C12 primeira agrega??o real. Depois automatizar equivalentes, preservando contratos MVP.
 
 ## Detalhes sob demanda
 docs/MVP_SPEC.md: única especificação detalhada; buscar seção por assunto, não ler inteiro. Contratos futuros, não prova de implementação. Código atual confirma o estado.

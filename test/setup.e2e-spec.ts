@@ -15,12 +15,17 @@ import type { SetupOwnerDto } from '../src/setup/dto/setup-owner.dto.js';
 import { resetOwnerPassword } from '../src/admin/reset-owner-password.js';
 import { listUsers } from '../src/admin/list-users.js';
 import { JwtService } from '@nestjs/jwt';
+import { OperationalDay } from '../src/operational-days/entities/operational-day.entity.js';
+import { ClockService } from '../src/clock/clock.service.js';
 
 describe('POST /v1/setup/owner (PostgreSQL)', () => {
   let app: INestApplication<App>;
   let db: DataSource;
   let token: string;
   let verifiedTestDatabase = false;
+  const clock = {
+    now: vi.fn(() => new Date('2026-09-19T15:00:00.000Z')),
+  };
   const dto = {
     name: ' Owner Test ',
     username: ' Owner.Test ',
@@ -36,6 +41,7 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
       .send(body);
   const clean = async () => {
     if (!verifiedTestDatabase) return;
+    await db.manager.deleteAll(OperationalDay);
     await db.manager.deleteAll(Membership);
     await db.manager.deleteAll(Unit);
     await db.manager.deleteAll(User);
@@ -44,7 +50,10 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ClockService)
+      .useValue(clock)
+      .compile();
     app = module.createNestApplication();
     app.useLogger(false);
     setupApp(app, app.get(ConfigService));
@@ -81,6 +90,10 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
       request(app.getHttpServer())
         .get(`/v1/units/${id}/settings`)
         .set('Authorization', `Bearer ${accessToken}`);
+    const context = (id: string) =>
+      request(app.getHttpServer())
+        .get(`/v1/units/${id}/context`)
+        .set('Authorization', `Bearer ${accessToken}`);
 
     it.each(['OWNER', 'MANAGER', 'EMPLOYEE'] as const)(
       'allows an active %s to read only the validated unit settings',
@@ -96,6 +109,82 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
         });
       },
     );
+
+    it.each([
+      [
+        'OWNER',
+        {
+          canManageTasks: true,
+          canManageUsers: true,
+          canManageOwnersAndManagers: true,
+          canManageSettings: true,
+          canViewAudit: true,
+          canCorrectAnyExecution: true,
+        },
+      ],
+      [
+        'MANAGER',
+        {
+          canManageTasks: true,
+          canManageUsers: true,
+          canManageOwnersAndManagers: false,
+          canManageSettings: true,
+          canViewAudit: false,
+          canCorrectAnyExecution: true,
+        },
+      ],
+      [
+        'EMPLOYEE',
+        {
+          canManageTasks: false,
+          canManageUsers: false,
+          canManageOwnersAndManagers: false,
+          canManageSettings: false,
+          canViewAudit: false,
+          canCorrectAnyExecution: false,
+        },
+      ],
+    ] as const)(
+      'returns operational context and permissions for %s',
+      async (role, permissions) => {
+        await db.manager.update(Membership, { id: membershipId }, { role });
+
+        const { body } = await context(unitId).expect(200);
+
+        expect(body).toEqual({
+          unit: {
+            id: unitId,
+            name: 'Guarni Test',
+            timezone: 'America/Sao_Paulo',
+            closingTime: '03:00:00',
+          },
+          membership: { id: membershipId, role },
+          permissions,
+          operationalDay: {
+            date: '2026-09-19',
+            opensAt: '2026-09-19T06:00:00.000Z',
+            closesAt: '2026-09-20T06:00:00.000Z',
+            isClosed: false,
+          },
+          serverTime: '2026-09-19T15:00:00.000Z',
+        });
+      },
+    );
+
+    it('returns one persisted day to concurrent context requests', async () => {
+      const responses = await Promise.all([context(unitId), context(unitId)]);
+
+      expect(responses.map(({ status }) => status)).toEqual([200, 200]);
+      expect(responses[0].body.operationalDay).toEqual(
+        responses[1].body.operationalDay,
+      );
+      expect(
+        await db.manager.countBy(OperationalDay, {
+          unitId,
+          date: '2026-09-19',
+        }),
+      ).toBe(1);
+    });
 
     it('requires authentication', async () => {
       await request(app.getHttpServer())
@@ -433,6 +522,7 @@ describe('POST /v1/setup/owner (PostgreSQL)', () => {
     { ...dto, unitName: '  ' },
     { ...dto, role: 'OWNER' },
     { ...dto, closingTime: '25:00' },
+    { ...dto, timezone: 'Invalid/Timezone' },
   ])('rejects invalid input without writing: %j', async (body) => {
     await setup(body).expect(400);
     expect(await counts()).toEqual([0, 0, 0]);

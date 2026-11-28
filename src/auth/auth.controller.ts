@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiOperation,
   ApiOkResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -30,6 +31,11 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
+  @ApiOperation({
+    summary: 'Autentica uma conta e emite um token de acesso.',
+    description:
+      'Use username e senha. O accessToken retornado deve ser usado nas rotas protegidas.',
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: LoginResponseDto })
   @ApiUnauthorizedResponse({
@@ -40,6 +46,11 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiOperation({
+    summary: 'Retorna a conta autenticada e seus vínculos ativos.',
+    description:
+      'Use para descobrir os unitId e papéis disponíveis para o token atual.',
+  })
   @UseGuards(AccessTokenGuard)
   @ApiBearerAuth()
   @ApiOkResponse({ type: CurrentUserResponseDto })
@@ -53,6 +64,11 @@ export class AuthController {
   }
 
   @Put('password')
+  @ApiOperation({
+    summary: 'Troca a senha da conta autenticada e revoga o token anterior.',
+    description:
+      'Exige a senha atual e devolve um novo accessToken. Reautorize o Swagger com o token retornado.',
+  })
   @UseGuards(AccessTokenGuard)
   @ApiBearerAuth()
   @ApiOkResponse({ type: LoginResponseDto })

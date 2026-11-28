@@ -15,6 +15,7 @@ import {
 import {
   ApiBearerAuth,
   ApiOkResponse,
+  ApiOperation,
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
@@ -44,6 +45,11 @@ export class MembershipsController {
 
   @Get('memberships')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lista os vínculos de equipe da unidade.',
+    description:
+      'OWNER e MANAGER ativos podem filtrar por papel, atividade e busca por nome ou username.',
+  })
   @ApiOkResponse({ type: MembershipListResponseDto })
   list(
     @CurrentMembership() requestingMembership: Membership,
@@ -54,6 +60,10 @@ export class MembershipsController {
 
   @Get('memberships/:membershipId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lê um vínculo específico da equipe.',
+    description: 'OWNER acessa todos; MANAGER acessa somente EMPLOYEE.',
+  })
   @ApiOkResponse({ type: MembershipResponseDto })
   getById(
     @CurrentMembership() requestingMembership: Membership,
@@ -63,6 +73,11 @@ export class MembershipsController {
   }
 
   @Post('users')
+  @ApiOperation({
+    summary: 'Cria uma conta e seu vínculo na unidade.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de gestão transacional da equipe.',
+  })
   createUser(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Body() dto: CreateUnitUserDto,
@@ -72,6 +87,11 @@ export class MembershipsController {
 
   @Patch('memberships/:membershipId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Altera o papel de um vínculo da equipe.',
+    description:
+      'OWNER administra todos os papéis; MANAGER só pode manter EMPLOYEE como EMPLOYEE. Exige expectedVersion.',
+  })
   @ApiOkResponse({ type: UpdateMembershipRoleResponseDto })
   updateRole(
     @Param('membershipId', new ParseUUIDPipe()) membershipToUpdateId: string,
@@ -87,6 +107,11 @@ export class MembershipsController {
   }
 
   @Get('memberships/:membershipId/reassignment-summary')
+  @ApiOperation({
+    summary: 'Mostra o impacto de desativar uma pessoa.',
+    description:
+      'Ainda não implementada: depende da reatribuição de tarefas pendentes.',
+  })
   getReassignmentSummary(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('membershipId', new ParseUUIDPipe()) membershipId: string,
@@ -95,6 +120,11 @@ export class MembershipsController {
   }
 
   @Post('memberships/:membershipId/deactivate')
+  @ApiOperation({
+    summary: 'Desativa um vínculo da unidade.',
+    description:
+      'Ainda não implementada: depende da reatribuição atômica de tarefas pessoais pendentes.',
+  })
   deactivate(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('membershipId', new ParseUUIDPipe()) membershipId: string,
@@ -104,6 +134,11 @@ export class MembershipsController {
   }
 
   @Post('memberships/:membershipId/reactivate')
+  @ApiOperation({
+    summary: 'Reativa um vínculo da unidade.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de gestão de equipe.',
+  })
   reactivate(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('membershipId', new ParseUUIDPipe()) membershipId: string,
@@ -113,6 +148,11 @@ export class MembershipsController {
   }
 
   @Put('memberships/:membershipId/password')
+  @ApiOperation({
+    summary: 'Redefine a senha de uma pessoa da equipe.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de gestão de equipe.',
+  })
   @HttpCode(HttpStatus.NO_CONTENT)
   async resetPassword(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,

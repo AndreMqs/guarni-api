@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiOperation,
   ApiOkResponse,
   ApiParam,
   ApiTags,
@@ -22,6 +23,11 @@ export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lê o contexto operacional da unidade.',
+    description:
+      'Qualquer membership ativa. Informa o dia operacional e permissões da pessoa autenticada.',
+  })
   @ApiOkResponse({ type: UnitContextResponseDto })
   @Get('context')
   getContext(
@@ -31,6 +37,11 @@ export class UnitsController {
   }
 
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lê as configurações da unidade.',
+    description:
+      'Qualquer membership ativa. Timezone e horário de fechamento usados nas regras operacionais.',
+  })
   @ApiOkResponse({ type: UnitSettingsResponseDto })
   @Get('settings')
   getSettings(
@@ -40,6 +51,11 @@ export class UnitsController {
   }
 
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Atualiza as configurações operacionais da unidade.',
+    description:
+      'Somente OWNER ou MANAGER. Exige expectedVersion e não altera dias operacionais já persistidos.',
+  })
   @ApiOkResponse({ type: UnitSettingsResponseDto })
   @Patch('settings')
   updateSettings(

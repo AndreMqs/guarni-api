@@ -12,6 +12,7 @@ import {
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
+  ApiOperation,
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
@@ -40,6 +41,11 @@ export class TasksController {
 
   @Get()
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lista o catálogo mensal de tarefas.',
+    description:
+      'Somente OWNER ou MANAGER. Filtra por mês, período operacional e título.',
+  })
   catalog(
     @CurrentMembership() membership: Membership,
     @Query() query: ListTaskCatalogQueryDto,
@@ -52,6 +58,11 @@ export class TasksController {
 
   @Get('by-date')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lista as tarefas de uma data operacional.',
+    description:
+      'Somente OWNER ou MANAGER. Use para gerenciar o planejamento de um dia.',
+  })
   byDate(
     @CurrentMembership() membership: Membership,
     @Query() query: TasksByDateQueryDto,
@@ -64,6 +75,11 @@ export class TasksController {
 
   @Get('today')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lista as tarefas operacionais do dia atual.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de execução e fechamento.',
+  })
   today(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Query() query: TodayTasksQueryDto,
@@ -73,6 +89,11 @@ export class TasksController {
 
   @Get(':taskId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lê uma tarefa, seu estado e permissões.',
+    description:
+      'Qualquer membership ativa da unidade. A execução detalhada será preenchida quando o fluxo de execução existir.',
+  })
   getById(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -85,6 +106,11 @@ export class TasksController {
 
   @Post()
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Cria uma tarefa para o dia operacional atual ou futuro.',
+    description:
+      'Somente OWNER ou MANAGER. Suporta atribuição geral ou pessoal e calcula dueAt no timezone da unidade.',
+  })
   @ApiCreatedResponse({ type: TaskResponseDto })
   create(
     @CurrentMembership() membership: Membership,
@@ -95,6 +121,11 @@ export class TasksController {
 
   @Patch(':taskId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Edita o horário limite ou a exigência de evidência.',
+    description:
+      'Somente OWNER ou MANAGER. A tarefa deve estar pendente e expectedVersion evita sobrescrever uma edição concorrente.',
+  })
   update(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -109,6 +140,11 @@ export class TasksController {
 
   @Post(':taskId/copies')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Cria uma nova tarefa a partir de uma tarefa existente.',
+    description:
+      'Somente OWNER ou MANAGER. Preserva horário e comentários da origem, sem copiar execução, evidência ou histórico.',
+  })
   copy(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -123,6 +159,11 @@ export class TasksController {
 
   @Post(':taskId/takeover')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Assume uma tarefa pessoal atribuída a outra pessoa.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de execução concorrente.',
+  })
   takeover(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -133,6 +174,11 @@ export class TasksController {
 
   @Post(':taskId/execution')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Registra a execução DONE ou NOT_DONE de uma tarefa.',
+    description:
+      'Ainda não implementada: retornará 501 até o checkpoint de execução concorrente e fechamento.',
+  })
   execute(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -143,6 +189,10 @@ export class TasksController {
 
   @Post(':taskId/corrections')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Corrige a projeção atual de execução de uma tarefa.',
+    description: 'Ainda não implementada: depende de execução e evidências.',
+  })
   correct(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -153,6 +203,11 @@ export class TasksController {
 
   @Get(':taskId/events')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lista a timeline imutável da tarefa.',
+    description:
+      'Qualquer membership ativa da unidade. Mostra os eventos de criação, edição e cópia já registrados.',
+  })
   events(
     @CurrentMembership() membership: Membership,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,
@@ -165,6 +220,10 @@ export class TasksController {
 
   @Get(':taskId/corrections/:correctionId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiOperation({
+    summary: 'Lê o comprovante de uma correção de execução.',
+    description: 'Ainda não implementada: depende do fluxo de correções.',
+  })
   correction(
     @Param('unitId', new ParseUUIDPipe()) unitId: string,
     @Param('taskId', new ParseUUIDPipe()) taskId: string,

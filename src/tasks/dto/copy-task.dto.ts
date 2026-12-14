@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -16,11 +16,12 @@ import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export class CopyTaskDto {
-  @ApiProperty({ maxLength: taskFieldLimits.title.maxLength })
+  @ApiPropertyOptional({ maxLength: taskFieldLimits.title.maxLength })
+  @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @Length(taskFieldLimits.title.minLength, taskFieldLimits.title.maxLength)
-  title!: string;
+  title?: string;
 
   @ApiPropertyOptional({ maxLength: taskFieldLimits.description.maxLength })
   @IsOptional()
@@ -28,10 +29,11 @@ export class CopyTaskDto {
   @MaxLength(taskFieldLimits.description.maxLength)
   description?: string;
 
-  @ApiProperty({ example: '2026-09-19' })
+  @ApiPropertyOptional({ example: '2026-09-19' })
+  @IsOptional()
   @IsDateString({ strict: true })
   @Matches(datePattern)
-  executionDate!: string;
+  executionDate?: string;
 
   @ApiPropertyOptional({
     format: 'uuid',
@@ -41,7 +43,13 @@ export class CopyTaskDto {
   @IsUUID()
   assigneeMembershipId?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsBoolean()
-  isEvidenceRequired!: boolean;
+  isEvidenceRequired?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isCommentEnabled?: boolean;
 }

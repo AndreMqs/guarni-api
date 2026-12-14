@@ -295,23 +295,20 @@ export class TasksService {
         taskId,
         transactionManager,
       });
+      const copyDto = this.buildCopyTaskDto({ sourceTask, dto });
       const unit = await transactionManager.findOneByOrFail(Unit, {
         id: sourceTask.unitId,
       });
       this.ensureExecutionDateIsOpen({
         unit,
-        executionDate: dto.executionDate,
+        executionDate: copyDto.executionDate,
         now,
       });
       const task = await this.createTaskRecord({
         transactionManager,
         requestingMembership: currentMembership,
         unit,
-        dto: {
-          ...dto,
-          description: dto.description ?? sourceTask.description ?? undefined,
-          isCommentEnabled: sourceTask.isCommentEnabled,
-        },
+        dto: copyDto,
         assigneeMembershipId: await this.resolveActiveAssigneeId({
           transactionManager,
           unitId: unit.id,
@@ -472,6 +469,21 @@ export class TasksService {
     if (executionDate < currentDay.date) {
       throw new ConflictException(taskErrorMessages.operationalDayClosed);
     }
+  }
+
+  private buildCopyTaskDto(params: {
+    sourceTask: Task;
+    dto: CopyTaskDto;
+  }): CreateTaskDto {
+    const { sourceTask, dto } = params;
+    return {
+      title: dto.title ?? sourceTask.title,
+      description: dto.description ?? sourceTask.description ?? undefined,
+      executionDate: dto.executionDate ?? sourceTask.executionDate,
+      isEvidenceRequired:
+        dto.isEvidenceRequired ?? sourceTask.isEvidenceRequired,
+      isCommentEnabled: dto.isCommentEnabled ?? sourceTask.isCommentEnabled,
+    };
   }
 
   private async createTaskRecord(

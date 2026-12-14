@@ -178,7 +178,7 @@ export class TasksController {
   @ApiOperation({
     summary: 'Cria uma nova tarefa a partir de uma tarefa existente.',
     description:
-      'Somente OWNER ou MANAGER. Preserva os requisitos de execução da origem, sem copiar execução, evidência ou histórico.',
+      'Somente OWNER ou MANAGER. Campos omitidos preservam o conteúdo da origem; o responsável não é copiado e só é definido quando informado. Não copia execução, evidência ou histórico.',
   })
   copy(
     @CurrentMembership() membership: Membership,

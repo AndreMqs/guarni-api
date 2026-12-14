@@ -230,17 +230,28 @@ describe('POST /v1/units/:unitId/tasks', () => {
     const copied = await request(app.getHttpServer())
       .post(`/v1/units/${unitId}/tasks/${taskId}/copies`)
       .set('Authorization', `Bearer ${token}`)
-      .send({
-        title: 'Estoque de bebidas - amanhã',
-        executionDate: '2026-09-20',
-        assigneeMembershipId: membershipId,
-        isEvidenceRequired: false,
-      })
+      .send({ executionDate: '2026-09-20' })
       .expect(201);
     expect(copied.body).toMatchObject({
+      title: 'Estoque de bebidas revisado',
+      description: 'Conferir os itens refrigerados.',
+      executionDate: '2026-09-20',
+      isEvidenceRequired: true,
       isCommentEnabled: true,
+      assigneeMembershipId: null,
       version: 1,
     });
+    await request(app.getHttpServer())
+      .post(`/v1/units/${unitId}/tasks/${taskId}/copies`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        executionDate: '2026-09-21',
+        assigneeMembershipId: membershipId,
+      })
+      .expect(201)
+      .expect(({ body }) =>
+        expect(body.assigneeMembershipId).toBe(membershipId),
+      );
     await request(app.getHttpServer())
       .get(`/v1/units/${unitId}/tasks/${taskId}/events`)
       .set('Authorization', `Bearer ${token}`)

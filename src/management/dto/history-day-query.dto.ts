@@ -1,4 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsUUID } from 'class-validator';
 
@@ -21,7 +22,10 @@ export class HistoryDayQueryDto {
   @IsIn(historyStatuses, { each: true })
   statuses?: HistoryStatus[];
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: openApiExampleIds.membership,
+  })
   @IsOptional()
   @IsUUID()
   assigneeMembershipId?: string;

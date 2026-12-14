@@ -30,6 +30,7 @@ import { TodayTasksQueryDto } from './dto/today-tasks-query.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
 import { TaskResponseDto } from './dto/task-response.dto.js';
+import { openApiExampleIds } from '../openapi/openapi-examples.js';
 
 @ApiTags('tasks')
 @ApiBearerAuth()
@@ -39,7 +40,12 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lista o catálogo mensal de tarefas.',
     description:
@@ -56,7 +62,12 @@ export class TasksController {
   }
 
   @Get('by-date')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lista as tarefas de uma data operacional.',
     description:
@@ -73,7 +84,12 @@ export class TasksController {
   }
 
   @Get('today')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lista as tarefas operacionais do dia atual.',
     description:
@@ -87,7 +103,12 @@ export class TasksController {
   }
 
   @Get(':taskId')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lê uma tarefa, seu estado e permissões.',
     description:
@@ -104,7 +125,12 @@ export class TasksController {
   }
 
   @Post()
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Cria uma tarefa para o dia operacional atual ou futuro.',
     description:
@@ -119,7 +145,12 @@ export class TasksController {
   }
 
   @Patch(':taskId')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Edita o conteúdo e os requisitos de execução da tarefa.',
     description:
@@ -138,7 +169,12 @@ export class TasksController {
   }
 
   @Post(':taskId/copies')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Cria uma nova tarefa a partir de uma tarefa existente.',
     description:
@@ -157,7 +193,12 @@ export class TasksController {
   }
 
   @Post(':taskId/execution')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Registra a execução DONE ou NOT_DONE de uma tarefa.',
     description:
@@ -172,7 +213,12 @@ export class TasksController {
   }
 
   @Post(':taskId/corrections')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Corrige a projeção atual de execução de uma tarefa.',
     description: 'Ainda não implementada: depende de execução e evidências.',
@@ -186,7 +232,12 @@ export class TasksController {
   }
 
   @Get(':taskId/events')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lista a timeline imutável da tarefa.',
     description:
@@ -203,7 +254,12 @@ export class TasksController {
   }
 
   @Get(':taskId/corrections/:correctionId')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lê o comprovante de uma correção de execução.',
     description: 'Ainda não implementada: depende do fluxo de correções.',

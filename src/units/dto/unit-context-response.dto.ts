@@ -1,11 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 import {
   membershipRoles,
   type MembershipRole,
 } from '../../memberships/memberships.constants.js';
 
 class UnitContextUnitResponseDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.unit })
   id!: string;
 
   @ApiProperty()
@@ -19,7 +20,7 @@ class UnitContextUnitResponseDto {
 }
 
 class UnitContextMembershipResponseDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
   id!: string;
 
   @ApiProperty({ enum: Object.values(membershipRoles) })

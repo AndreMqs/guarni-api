@@ -11,6 +11,7 @@ import {
   Min,
 } from 'class-validator';
 import { taskFieldLimits } from '../tasks.constants.js';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 
 export class UpdateTaskDto {
   @ApiPropertyOptional({ maxLength: taskFieldLimits.title.maxLength })
@@ -26,7 +27,10 @@ export class UpdateTaskDto {
   @MaxLength(taskFieldLimits.description.maxLength)
   description?: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: openApiExampleIds.membership,
+  })
   @IsOptional()
   @IsUUID()
   assigneeMembershipId?: string;

@@ -14,6 +14,7 @@ import { UnitContextResponseDto } from './dto/unit-context-response.dto.js';
 import { UnitSettingsResponseDto } from './dto/unit-settings-response.dto.js';
 import { UpdateUnitSettingsDto } from './dto/update-unit-settings.dto.js';
 import { UnitsService } from './units.service.js';
+import { openApiExampleIds } from '../openapi/openapi-examples.js';
 
 @ApiTags('units')
 @ApiBearerAuth()
@@ -22,7 +23,12 @@ import { UnitsService } from './units.service.js';
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lê o contexto operacional da unidade.',
     description:
@@ -36,7 +42,12 @@ export class UnitsController {
     return this.unitsService.getContext(membership);
   }
 
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lê as configurações da unidade.',
     description:
@@ -50,7 +61,12 @@ export class UnitsController {
     return this.unitsService.getSettings(membership.unitId);
   }
 
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Atualiza as configurações operacionais da unidade.',
     description:

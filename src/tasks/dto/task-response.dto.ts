@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 import { taskStatuses } from '../tasks.constants.js';
 
 export class TaskResponseDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.task })
   id!: string;
 
   @ApiProperty()
@@ -14,7 +15,7 @@ export class TaskResponseDto {
   @ApiProperty({ format: 'date' })
   executionDate!: string;
 
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
   assigneeMembershipId!: string;
 
   @ApiProperty()
@@ -26,7 +27,7 @@ export class TaskResponseDto {
   @ApiProperty({ enum: Object.values(taskStatuses) })
   status!: (typeof taskStatuses)[keyof typeof taskStatuses];
 
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
   createdByMembershipId!: string;
 
   @ApiProperty({ minimum: 1 })

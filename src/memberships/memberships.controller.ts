@@ -35,6 +35,7 @@ import {
   MembershipResponseDto,
   MembershipListResponseDto,
 } from './dto/membership-response.dto.js';
+import { openApiExampleIds } from '../openapi/openapi-examples.js';
 
 @ApiTags('memberships')
 @ApiBearerAuth()
@@ -44,7 +45,12 @@ export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
 
   @Get('memberships')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lista os vínculos de equipe da unidade.',
     description:
@@ -59,7 +65,12 @@ export class MembershipsController {
   }
 
   @Get('memberships/:membershipId')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Lê um vínculo específico da equipe.',
     description: 'OWNER acessa todos; MANAGER acessa somente EMPLOYEE.',
@@ -86,7 +97,12 @@ export class MembershipsController {
   }
 
   @Patch('memberships/:membershipId')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
+  @ApiParam({
+    name: 'unitId',
+    type: String,
+    format: 'uuid',
+    example: openApiExampleIds.unit,
+  })
   @ApiOperation({
     summary: 'Altera o papel de um vínculo da equipe.',
     description:

@@ -9,6 +9,7 @@ import {
   Min,
 } from 'class-validator';
 import { taskFieldLimits, taskStatuses } from '../tasks.constants.js';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 
 const executionResults = [taskStatuses.done, taskStatuses.notDone] as const;
 
@@ -29,7 +30,10 @@ export class ExecuteTaskDto {
   @MaxLength(taskFieldLimits.reason.maxLength)
   reason?: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: openApiExampleIds.evidence,
+  })
   @IsOptional()
   @IsUUID()
   evidenceId?: string;

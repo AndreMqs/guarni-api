@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 
 export class UserResponseDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.user })
   id!: string;
 
   @ApiProperty({ example: 'André Câmara' })

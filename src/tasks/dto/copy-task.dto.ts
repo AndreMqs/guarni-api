@@ -11,6 +11,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { taskFieldLimits } from '../tasks.constants.js';
+import { openApiExampleIds } from '../../openapi/openapi-examples.js';
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -32,7 +33,7 @@ export class CopyTaskDto {
   @Matches(datePattern)
   executionDate!: string;
 
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
   @IsUUID()
   assigneeMembershipId!: string;
 

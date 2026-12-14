@@ -1,12 +1,10 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
   NotImplementedException,
 } from '@nestjs/common';
-import { DateTime } from 'luxon';
 import {
   DataSource,
   type EntityManager,
@@ -29,17 +27,12 @@ import type { CorrectTaskDto } from './dto/correct-task.dto.js';
 import type { CreateTaskDto } from './dto/create-task.dto.js';
 import type { ExecuteTaskDto } from './dto/execute-task.dto.js';
 import type { ListTaskCatalogQueryDto } from './dto/list-task-catalog-query.dto.js';
-import type { TakeoverTaskDto } from './dto/takeover-task.dto.js';
 import type { TaskResponseDto } from './dto/task-response.dto.js';
 import type { TasksByDateQueryDto } from './dto/tasks-by-date-query.dto.js';
 import type { TodayTasksQueryDto } from './dto/today-tasks-query.dto.js';
 import type { UpdateTaskDto } from './dto/update-task.dto.js';
 import { Task } from './entities/task.entity.js';
-import {
-  taskAssignmentTypes,
-  taskErrorMessages,
-  taskStatuses,
-} from './tasks.constants.js';
+import { taskErrorMessages, taskStatuses } from './tasks.constants.js';
 
 type CreateTaskParams = {
   requestingMembership: Membership;
@@ -69,19 +62,14 @@ type CreateTaskRecordParams = {
   requestingMembership: Membership;
   unit: Unit;
   dto: CreateTaskDto;
-  dueTime: string;
-  dueAt: Date;
-  assigneeMembershipId: string | null;
+  assigneeMembershipId: string;
 };
 
 type TaskEventSnapshot = {
   title: string;
   description: string | null;
   executionDate: string;
-  assignmentType: Task['assignmentType'];
-  assigneeMembershipId: string | null;
-  dueTime: string;
-  dueAt: string;
+  assigneeMembershipId: string;
   isEvidenceRequired: boolean;
   isCommentEnabled: boolean;
   status: Task['status'];
@@ -132,7 +120,7 @@ export class TasksService {
     });
     const tasks = await this.dataSource.getRepository(Task).find({
       where: { unitId: currentMembership.unitId, executionDate: query.date },
-      order: { dueAt: 'ASC', id: 'ASC' },
+      order: { createdAt: 'ASC', id: 'ASC' },
     });
     return tasks.map((task) => this.mapTask(task));
   }
@@ -156,17 +144,10 @@ export class TasksService {
     const canExecute =
       task.status === taskStatuses.pending &&
       operationalDay.date === task.executionDate &&
-      !operationalDay.closedAt &&
-      (task.assignmentType === taskAssignmentTypes.general ||
-        task.assigneeMembershipId === requestingMembership.id);
+      !operationalDay.closedAt;
     return {
       ...this.mapTask(task),
-      assignee: task.assigneeMembership
-        ? this.mapMembershipIdentity(task.assigneeMembership)
-        : null,
-      isOverdue:
-        task.status === taskStatuses.pending &&
-        task.dueAt < this.clockService.now(),
+      assignee: this.mapMembershipIdentity(task.assigneeMembership),
       execution: null,
       operationalDay: {
         date: operationalDay.date,
@@ -207,25 +188,16 @@ export class TasksService {
         executionDate: dto.executionDate,
         now,
       });
-      const dueTime = dto.dueTime ?? unit.closingTime;
-      const assigneeMembershipId = await this.getAssigneeMembershipId({
-        transactionManager,
-        unitId: unit.id,
-        dto,
-      });
       const task = await this.createTaskRecord({
         transactionManager,
         requestingMembership: currentMembership,
         unit,
         dto,
-        dueTime,
-        dueAt: this.calculateDueAt({
-          executionDate: dto.executionDate,
-          dueTime,
-          closingTime: unit.closingTime,
-          timezone: unit.timezone,
+        assigneeMembershipId: await this.getActiveAssigneeId({
+          transactionManager,
+          unitId: unit.id,
+          assigneeMembershipId: dto.assigneeMembershipId,
         }),
-        assigneeMembershipId,
       });
       await this.recordTaskCreatedEvent({
         transactionManager,
@@ -259,25 +231,34 @@ export class TasksService {
         throw new ConflictException('VERSION_CONFLICT');
       }
       const before = this.getTaskEventSnapshot(task);
-      if (dto.dueTime !== undefined) {
-        task.dueTime = dto.dueTime;
-        task.dueAt = this.calculateDueAt({
-          executionDate: task.executionDate,
-          dueTime: task.dueTime,
-          closingTime: unit.closingTime,
-          timezone: unit.timezone,
+      if (dto.title !== undefined) {
+        task.title = dto.title;
+      }
+      if (dto.description !== undefined) {
+        task.description = dto.description;
+      }
+      if (dto.assigneeMembershipId !== undefined) {
+        task.assigneeMembershipId = await this.getActiveAssigneeId({
+          transactionManager,
+          unitId: task.unitId,
+          assigneeMembershipId: dto.assigneeMembershipId,
         });
       }
       if (dto.isEvidenceRequired !== undefined) {
         task.isEvidenceRequired = dto.isEvidenceRequired;
       }
+      if (dto.isCommentEnabled !== undefined) {
+        task.isCommentEnabled = dto.isCommentEnabled;
+      }
       const updateResult = await transactionManager.update(
         Task,
         { id: task.id, version: task.version },
         {
-          dueTime: task.dueTime,
-          dueAt: task.dueAt,
+          title: task.title,
+          description: task.description,
+          assigneeMembershipId: task.assigneeMembershipId,
           isEvidenceRequired: task.isEvidenceRequired,
+          isCommentEnabled: task.isCommentEnabled,
           version: task.version + 1,
         },
       );
@@ -320,11 +301,6 @@ export class TasksService {
         executionDate: dto.executionDate,
         now,
       });
-      const assigneeMembershipId = await this.getAssigneeMembershipId({
-        transactionManager,
-        unitId: unit.id,
-        dto,
-      });
       const task = await this.createTaskRecord({
         transactionManager,
         requestingMembership: currentMembership,
@@ -334,30 +310,21 @@ export class TasksService {
           description: dto.description ?? sourceTask.description ?? undefined,
           isCommentEnabled: sourceTask.isCommentEnabled,
         },
-        dueTime: sourceTask.dueTime,
-        dueAt: this.calculateDueAt({
-          executionDate: dto.executionDate,
-          dueTime: sourceTask.dueTime,
-          closingTime: unit.closingTime,
-          timezone: unit.timezone,
+        assigneeMembershipId: await this.getActiveAssigneeId({
+          transactionManager,
+          unitId: unit.id,
+          assigneeMembershipId: dto.assigneeMembershipId,
         }),
-        assigneeMembershipId,
       });
-      task.sourceTaskId = sourceTask.id;
-      const savedTask = await transactionManager.save(task);
       await this.recordTaskEvent({
         transactionManager,
         requestingMembership: currentMembership,
-        task: savedTask,
+        task,
         eventType: businessEventTypes.taskCopied,
         before: null,
       });
-      return this.mapTask(savedTask);
+      return this.mapTask(task);
     });
-  }
-
-  takeover(_unitId: string, _taskId: string, _dto: TakeoverTaskDto): never {
-    return this.pending('takeover');
   }
 
   execute(_unitId: string, _taskId: string, _dto: ExecuteTaskDto): never {
@@ -505,57 +472,6 @@ export class TasksService {
     }
   }
 
-  private async getAssigneeMembershipId(params: {
-    transactionManager: EntityManager;
-    unitId: string;
-    dto: Pick<CreateTaskDto, 'assignmentType' | 'assigneeMembershipId'>;
-  }): Promise<string | null> {
-    const { transactionManager, unitId, dto } = params;
-    if (dto.assignmentType === taskAssignmentTypes.general) {
-      if (dto.assigneeMembershipId !== undefined) {
-        throw new BadRequestException(
-          taskErrorMessages.generalTaskCannotHaveAssignee,
-        );
-      }
-      return null;
-    }
-    if (!dto.assigneeMembershipId) {
-      throw new BadRequestException(
-        taskErrorMessages.personalTaskRequiresAssignee,
-      );
-    }
-
-    const assignee = await transactionManager.findOneBy(Membership, {
-      id: dto.assigneeMembershipId,
-      unitId,
-      isActive: true,
-    });
-    if (!assignee) {
-      throw new NotFoundException(taskErrorMessages.assigneeNotFound);
-    }
-    return assignee.id;
-  }
-
-  private calculateDueAt(params: {
-    executionDate: string;
-    dueTime: string;
-    closingTime: string;
-    timezone: string;
-  }): Date {
-    const { executionDate, dueTime, closingTime, timezone } = params;
-    const [dueHour, dueMinute] = dueTime.split(':').map(Number);
-    const [closingHour, closingMinute] = closingTime.split(':').map(Number);
-    const dueAt = DateTime.fromISO(executionDate, { zone: timezone })
-      .startOf('day')
-      .set({ hour: dueHour, minute: dueMinute });
-    const cutoff = dueAt.startOf('day').set({
-      hour: closingHour,
-      minute: closingMinute,
-    });
-
-    return (dueAt <= cutoff ? dueAt.plus({ days: 1 }) : dueAt).toJSDate();
-  }
-
   private async createTaskRecord(
     params: CreateTaskRecordParams,
   ): Promise<Task> {
@@ -564,8 +480,6 @@ export class TasksService {
       requestingMembership,
       unit,
       dto,
-      dueTime,
-      dueAt,
       assigneeMembershipId,
     } = params;
     const task = transactionManager.create(Task, {
@@ -573,15 +487,11 @@ export class TasksService {
       executionDate: dto.executionDate,
       title: dto.title,
       description: dto.description ?? null,
-      assignmentType: dto.assignmentType,
       assigneeMembershipId,
-      dueTime,
-      dueAt,
       isEvidenceRequired: dto.isEvidenceRequired,
       isCommentEnabled: dto.isCommentEnabled,
       status: taskStatuses.pending,
       createdByMembershipId: requestingMembership.id,
-      sourceTaskId: null,
       version: 1,
     });
     return transactionManager.save(task);
@@ -636,10 +546,7 @@ export class TasksService {
       title: task.title,
       description: task.description,
       executionDate: task.executionDate,
-      assignmentType: task.assignmentType,
       assigneeMembershipId: task.assigneeMembershipId,
-      dueTime: task.dueTime,
-      dueAt: task.dueAt.toISOString(),
       isEvidenceRequired: task.isEvidenceRequired,
       isCommentEnabled: task.isCommentEnabled,
       status: task.status,
@@ -653,17 +560,30 @@ export class TasksService {
       title: task.title,
       description: task.description,
       executionDate: task.executionDate,
-      assignmentType: task.assignmentType,
       assigneeMembershipId: task.assigneeMembershipId,
-      dueTime: task.dueTime,
-      dueAt: task.dueAt.toISOString(),
       isEvidenceRequired: task.isEvidenceRequired,
       isCommentEnabled: task.isCommentEnabled,
       status: task.status,
       createdByMembershipId: task.createdByMembershipId,
-      sourceTaskId: task.sourceTaskId,
       version: task.version,
     };
+  }
+
+  private async getActiveAssigneeId(params: {
+    transactionManager: EntityManager;
+    unitId: string;
+    assigneeMembershipId: string;
+  }): Promise<string> {
+    const { transactionManager, unitId, assigneeMembershipId } = params;
+    const assignee = await transactionManager.findOneBy(Membership, {
+      id: assigneeMembershipId,
+      unitId,
+      isActive: true,
+    });
+    if (!assignee) {
+      throw new NotFoundException('Responsável não encontrado nesta unidade.');
+    }
+    return assignee.id;
   }
 
   private mapMembershipIdentity(

@@ -3,7 +3,6 @@ import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
-  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -11,11 +10,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import {
-  taskAssignmentTypes,
-  taskFieldLimits,
-  type TaskAssignmentType,
-} from '../tasks.constants.js';
+import { taskFieldLimits } from '../tasks.constants.js';
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -37,14 +32,9 @@ export class CopyTaskDto {
   @Matches(datePattern)
   executionDate!: string;
 
-  @ApiProperty({ enum: Object.values(taskAssignmentTypes) })
-  @IsIn(Object.values(taskAssignmentTypes))
-  assignmentType!: TaskAssignmentType;
-
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ApiProperty({ format: 'uuid' })
   @IsUUID()
-  assigneeMembershipId?: string;
+  assigneeMembershipId!: string;
 
   @ApiProperty()
   @IsBoolean()

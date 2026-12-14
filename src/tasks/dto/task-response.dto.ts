@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { taskAssignmentTypes, taskStatuses } from '../tasks.constants.js';
+import { taskStatuses } from '../tasks.constants.js';
 
 export class TaskResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -14,17 +14,8 @@ export class TaskResponseDto {
   @ApiProperty({ format: 'date' })
   executionDate!: string;
 
-  @ApiProperty({ enum: Object.values(taskAssignmentTypes) })
-  assignmentType!: (typeof taskAssignmentTypes)[keyof typeof taskAssignmentTypes];
-
-  @ApiProperty({ format: 'uuid', nullable: true })
-  assigneeMembershipId!: string | null;
-
-  @ApiProperty({ example: '18:30:00' })
-  dueTime!: string;
-
-  @ApiProperty({ format: 'date-time' })
-  dueAt!: string;
+  @ApiProperty({ format: 'uuid' })
+  assigneeMembershipId!: string;
 
   @ApiProperty()
   isEvidenceRequired!: boolean;
@@ -37,9 +28,6 @@ export class TaskResponseDto {
 
   @ApiProperty({ format: 'uuid' })
   createdByMembershipId!: string;
-
-  @ApiProperty({ format: 'uuid', nullable: true })
-  sourceTaskId!: string | null;
 
   @ApiProperty({ minimum: 1 })
   version!: number;

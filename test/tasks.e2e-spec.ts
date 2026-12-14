@@ -85,6 +85,7 @@ describe('POST /v1/units/:unitId/tasks', () => {
 
   const createTask = (params: {
     unitId: string;
+    membershipId: string;
     token: string;
     body?: Record<string, unknown>;
   }) =>
@@ -93,29 +94,26 @@ describe('POST /v1/units/:unitId/tasks', () => {
       .set('Authorization', `Bearer ${params.token}`)
       .send({
         title: ' Conferir estoque ',
-        assignmentType: 'GENERAL',
         executionDate: '2026-09-19',
+        assigneeMembershipId: params.membershipId,
         isEvidenceRequired: false,
         isCommentEnabled: true,
         ...params.body,
       });
 
-  it('creates a general task with the unit cutoff and an append-only event', async () => {
+  it('creates an independent daily task with an append-only event', async () => {
     const { unitId, membershipId, token } = await bootstrap();
 
-    const { body } = await createTask({ unitId, token }).expect(201);
+    const { body } = await createTask({ unitId, membershipId, token }).expect(
+      201,
+    );
 
     expect(body).toMatchObject({
       title: 'Conferir estoque',
       description: null,
       executionDate: '2026-09-19',
-      assignmentType: 'GENERAL',
-      assigneeMembershipId: null,
-      dueTime: '03:00:00',
-      dueAt: '2026-09-20T06:00:00.000Z',
       status: 'PENDING',
       createdByMembershipId: membershipId,
-      sourceTaskId: null,
       version: 1,
     });
     expect(
@@ -127,64 +125,18 @@ describe('POST /v1/units/:unitId/tasks', () => {
       subjectType: 'TASK',
       subjectId: body.id,
       subjectTitleSnapshot: 'Conferir estoque',
-      after: expect.objectContaining({
-        dueAt: '2026-09-20T06:00:00.000Z',
-        version: 1,
-      }),
+      after: expect.objectContaining({ version: 1 }),
     });
   });
 
-  it('uses the operational date for a deadline after the cutoff', async () => {
-    const { unitId, token } = await bootstrap();
-
-    const { body } = await createTask({
-      unitId,
-      token,
-      body: { dueTime: '17:00' },
-    }).expect(201);
-
-    expect(body.dueAt).toBe('2026-09-19T20:00:00.000Z');
-  });
-
-  it('creates a personal task only for an active membership of the unit', async () => {
-    const { unitId, token } = await bootstrap();
-    const employee = await db.manager.save(
-      db.manager.create(User, {
-        name: 'Employee Test',
-        username: 'employee.test',
-        passwordHash: 'unused',
-      }),
-    );
-    const assignee = await db.manager.save(
-      db.manager.create(Membership, {
-        unitId,
-        userId: employee.id,
-        role: 'EMPLOYEE',
-        isActive: true,
-        version: 1,
-      }),
-    );
-
-    const { body } = await createTask({
-      unitId,
-      token,
-      body: {
-        assignmentType: 'PERSONAL',
-        assigneeMembershipId: assignee.id,
-      },
-    }).expect(201);
-
-    expect(body.assigneeMembershipId).toBe(assignee.id);
-  });
-
-  it('rejects employees, inconsistent assignment, inactive assignees and past days', async () => {
+  it('rejects employees and past days', async () => {
     const { unitId, membershipId, token } = await bootstrap();
     await db.manager.update(
       Membership,
       { id: membershipId },
       { role: 'EMPLOYEE' },
     );
-    await createTask({ unitId, token }).expect(403);
+    await createTask({ unitId, membershipId, token }).expect(403);
 
     await db.manager.update(
       Membership,
@@ -193,28 +145,7 @@ describe('POST /v1/units/:unitId/tasks', () => {
     );
     await createTask({
       unitId,
-      token,
-      body: { assigneeMembershipId: membershipId },
-    })
-      .expect(400)
-      .expect(({ body }) =>
-        expect(body.message).toBe(
-          'Tarefas GENERAL não aceitam assigneeMembershipId. Remova esse campo ou use assignmentType PERSONAL.',
-        ),
-      );
-    await createTask({
-      unitId,
-      token,
-      body: { assignmentType: 'PERSONAL' },
-    })
-      .expect(400)
-      .expect(({ body }) =>
-        expect(body.message).toBe(
-          'Tarefas PERSONAL exigem assigneeMembershipId de uma membership ativa desta unidade.',
-        ),
-      );
-    await createTask({
-      unitId,
+      membershipId,
       token,
       body: { executionDate: '2026-09-18' },
     })
@@ -224,17 +155,19 @@ describe('POST /v1/units/:unitId/tasks', () => {
       );
     await createTask({
       unitId,
+      membershipId,
       token,
       body: { executionDate: '2026-02-31' },
     }).expect(400);
   });
 
   it('lists, details, updates, copies and returns the task timeline', async () => {
-    const { unitId, token } = await bootstrap();
+    const { unitId, membershipId, token } = await bootstrap();
     const created = await createTask({
       unitId,
+      membershipId,
       token,
-      body: { title: 'Estoque de bebidas', dueTime: '17:00' },
+      body: { title: 'Estoque de bebidas' },
     }).expect(201);
     const taskId = created.body.id as string;
 
@@ -255,16 +188,24 @@ describe('POST /v1/units/:unitId/tasks', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect(({ body }) => {
-        expect(body.isOverdue).toBe(false);
         expect(body.permissions.canEdit).toBe(true);
       });
     clock.now.mockReturnValue(new Date('2026-09-19T15:01:00.000Z'));
     const updated = await request(app.getHttpServer())
       .patch(`/v1/units/${unitId}/tasks/${taskId}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ dueTime: '18:00', isEvidenceRequired: true, expectedVersion: 1 })
+      .send({
+        title: 'Estoque de bebidas revisado',
+        description: 'Conferir os itens refrigerados.',
+        isEvidenceRequired: true,
+        expectedVersion: 1,
+      })
       .expect(200);
-    expect(updated.body).toMatchObject({ dueTime: '18:00:00', version: 2 });
+    expect(updated.body).toMatchObject({
+      title: 'Estoque de bebidas revisado',
+      description: 'Conferir os itens refrigerados.',
+      version: 2,
+    });
     await request(app.getHttpServer())
       .patch(`/v1/units/${unitId}/tasks/${taskId}`)
       .set('Authorization', `Bearer ${token}`)
@@ -276,13 +217,11 @@ describe('POST /v1/units/:unitId/tasks', () => {
       .send({
         title: 'Estoque de bebidas - amanhã',
         executionDate: '2026-09-20',
-        assignmentType: 'GENERAL',
+        assigneeMembershipId: membershipId,
         isEvidenceRequired: false,
       })
       .expect(201);
     expect(copied.body).toMatchObject({
-      sourceTaskId: taskId,
-      dueTime: '18:00:00',
       isCommentEnabled: true,
       version: 1,
     });
@@ -298,7 +237,7 @@ describe('POST /v1/units/:unitId/tasks', () => {
   });
 
   it('rolls back the task when its business event fails', async () => {
-    const { unitId, token } = await bootstrap();
+    const { unitId, membershipId, token } = await bootstrap();
     const subscriber: EntitySubscriberInterface<BusinessEvent> = {
       listenTo: () => BusinessEvent,
       beforeInsert: () => {
@@ -307,7 +246,7 @@ describe('POST /v1/units/:unitId/tasks', () => {
     };
     db.subscribers.push(subscriber);
     try {
-      await createTask({ unitId, token }).expect(500);
+      await createTask({ unitId, membershipId, token }).expect(500);
     } finally {
       db.subscribers.splice(db.subscribers.indexOf(subscriber), 1);
     }

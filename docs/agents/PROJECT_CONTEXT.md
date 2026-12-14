@@ -1,4 +1,4 @@
-# Contexto rápido — 2026-11-28
+# Contexto rápido — 2026-12-13
 
 ## Estado / próxima ação
 
@@ -7,10 +7,10 @@ FEITO: C1 bootstrap atômico; C2 troca/reset+revogação; C3 autorização por u
 C4 VALIDADO: PATCH membership role com hierarquia, lock da unidade, revalidação do solicitante, último OWNER, versão/update condicionado e BusinessEvent atômico. Resposta 200 id/role/version, documentada no Swagger; métodos privados. test/membership-role.e2e-spec.ts: 17 cenários.
 C5 VALIDADO: ClockService injetável, Luxon/timezone IANA e corte operacional; OperationalDay com limites históricos, criação idempotente via UNIQUE/23505 e GET context com permissões por papel. Timezone do setup validado.
 C6 VALIDADO: PATCH settings para OWNER/MANAGER, sem timezone, com expectedVersion/update condicionado, revalidação da membership, evento UNIT_SETTINGS_UPDATED e rollback atômico. Mudança de closingTime afeta somente novos dias.
-TAREFAS — gestão administrativa entregue: criar, catálogo mensal, por data, detalhe, editar (expectedVersion/update condicionado), copiar e timeline. OWNER/MANAGER gerenciam; qualquer membership ativa detalha/timeline. GENERAL/PERSONAL, responsável ativo, data atual/futura, dueAt Luxon por timezone/corte e eventos TASK_CREATED/TASK_UPDATED/TASK_COPIED atômicos. PRÓXIMO: C8 — takeover/execução concorrente versus fechamento, primeiro núcleo novo guiado; correção depois.
+TAREFAS — gestão administrativa entregue: criar, catálogo mensal, por data, detalhe, editar (expectedVersion/update condicionado), copiar e timeline. Cada tarefa é independente e diária, com um responsável ativo obrigatório na mesma unidade; não há atribuição pessoal/geral, dueTime/dueAt nem vínculo com a cópia. SimplifyTaskDomain1797000000000 removeu os campos fora do escopo e RestoreTaskAssignee1797000000001 restabeleceu o responsável obrigatório. Eventos TASK_CREATED/TASK_UPDATED/TASK_COPIED continuam atômicos. PRÓXIMO: gestão de equipe (criar, reativar, desativar e resetar senha); depois C8 — execução concorrente versus fechamento, primeiro núcleo novo guiado.
 FEITO também: GET memberships (OWNER/MANAGER, filtros search/isActive/role, todos os papéis) e GET membership por id (OWNER todos; MANAGER só EMPLOYEE). DTOs/Swagger; somente identificação pública, sem credenciais. Busca literal trim/lowercase, ordem nome/username/id.
-PENDENTE: takeover/execução/correção, cadastro/reativação/desativação/reset pela API de equipe, evidências, dashboard e auditoria. Contratos/entities prontos não significam regra implementada. Preservar stubs 501.
-VALIDAÇÃO atual: 65 unitários + 91 E2E passando; build/lint e tipos src+test OK em 28/11/2026. E2E exclusivamente em guarni_test. C6 publicado em 32a931c; gestão administrativa de tarefas ainda sem commit.
+PENDENTE: execução/correção, cadastro/reativação/desativação/reset pela API de equipe, evidências, dashboard e auditoria. Contratos/entities prontos não significam regra implementada. Preservar stubs 501.
+VALIDAÇÃO atual: 65 unitários + 89 E2E passando; build/lint e tipos src+test OK em 13/12/2026. A migration de simplificação foi aplicada exclusivamente em guarni_test. E2E exclusivamente em guarni_test. Nenhum commit criado.
 
 ## Stack / mapa
 
@@ -29,7 +29,7 @@ Auth: src/auth/; setup: src/setup/; autorização: src/memberships/guards/ e dec
 - Guards JWT→membership(userId=request.user.sub,unitId=rota,isActive=true); validar UUID antes de query; contexto via @CurrentMembership. Validar mesma unidade e permissão por operação.
 - Hierarquia prevista: OWNER administra todos; MANAGER só EMPLOYEE; sempre ≥1 OWNER ativo. Auditoria global da unidade exclusiva de OWNER. Preservar histórico, sem hard-delete público.
 - Dia operacional usa ClockService e timezone IANA da unidade. Corte exato inicia o novo dia; antes dele pertence ao anterior. Persistir opensAt/closesAt; UNIQUE(unitId,date) + recarga apenas no 23505 da constraint esperada.
-- .env/Joi; nunca expor segredos/hashes. Docker volume persistente; Stop não apaga. Railway planejado, não confirmado. Testes só guarni_test; E2E serializados entre suites.
+- .env/Joi; nunca expor segredos/hashes. Docker volume persistente; Stop não apaga. Desenvolvimento local; não planejar hospedagem externa antes do produto publicável. Testes só guarni_test; E2E serializados entre suites.
 
 ## Comandos
 
@@ -50,5 +50,5 @@ Cad?ncia acordada: prioridade ? obter um backend MVP funcional para liberar o gu
 
 ## Detalhes sob demanda
 
-docs/MVP_SPEC.md: única especificação detalhada; buscar seção por assunto, não ler inteiro. Contratos futuros, não prova de implementação. Código atual confirma o estado.
+guarni-especificacao-final.md (fornecida em 11/12/2026): fonte de verdade de produto e prioridades; substitui planejamento anterior em conflito. Ainda não está versionada neste repositório. docs/MVP_SPEC.md é referência histórica sob demanda; código atual confirma o estado.
 LEARNING_NEXT_STEPS.md=guia humano; não necessário para retomar. AGENTS.override.md=local ignorado; AGENTS.md=versionado. Não implementar outros checkpoints por haver scaffold.

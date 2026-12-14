@@ -1,18 +1,45 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, Matches, Min } from 'class-validator';
-
-const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { Transform } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { taskFieldLimits } from '../tasks.constants.js';
 
 export class UpdateTaskDto {
-  @ApiPropertyOptional({ example: '18:30' })
+  @ApiPropertyOptional({ maxLength: taskFieldLimits.title.maxLength })
   @IsOptional()
-  @Matches(timePattern)
-  dueTime?: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Length(taskFieldLimits.title.minLength, taskFieldLimits.title.maxLength)
+  title?: string;
+
+  @ApiPropertyOptional({ maxLength: taskFieldLimits.description.maxLength })
+  @IsOptional()
+  @IsString()
+  @MaxLength(taskFieldLimits.description.maxLength)
+  description?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  assigneeMembershipId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
   isEvidenceRequired?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isCommentEnabled?: boolean;
 
   @ApiProperty({ minimum: 1 })
   @IsInt()

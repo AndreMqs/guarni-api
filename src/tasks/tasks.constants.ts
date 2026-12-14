@@ -2,10 +2,7 @@ export const tasksPrimaryKeyConstraint = 'PK_tasks';
 export const taskUnitForeignKeyConstraint = 'FK_tasks_unit';
 export const taskAssigneeForeignKeyConstraint = 'FK_tasks_assignee_membership';
 export const taskCreatorForeignKeyConstraint = 'FK_tasks_created_by_membership';
-export const taskSourceForeignKeyConstraint = 'FK_tasks_source_task';
-export const taskAssignmentTypeCheckConstraint = 'CK_tasks_assignment_type';
 export const taskStatusCheckConstraint = 'CK_tasks_status';
-export const taskAssignmentCheckConstraint = 'CK_tasks_assignment_consistency';
 
 export const taskExecutionsPrimaryKeyConstraint = 'PK_task_executions';
 export const taskExecutionTaskUniqueConstraint = 'UQ_task_executions_task';
@@ -15,13 +12,6 @@ export const taskExecutionExecutorForeignKeyConstraint =
 export const taskExecutionResultCheckConstraint = 'CK_task_executions_result';
 export const taskExecutionResolutionCheckConstraint =
   'CK_task_executions_resolution_type';
-
-export const taskAssignmentTypes = {
-  general: 'GENERAL',
-  personal: 'PERSONAL',
-} as const;
-export type TaskAssignmentType =
-  (typeof taskAssignmentTypes)[keyof typeof taskAssignmentTypes];
 
 export const taskStatuses = {
   pending: 'PENDING',
@@ -46,10 +36,5 @@ export const taskFieldLimits = {
 
 export const taskErrorMessages = {
   accessDenied: 'INSUFFICIENT_PERMISSION',
-  generalTaskCannotHaveAssignee:
-    'Tarefas GENERAL não aceitam assigneeMembershipId. Remova esse campo ou use assignmentType PERSONAL.',
-  personalTaskRequiresAssignee:
-    'Tarefas PERSONAL exigem assigneeMembershipId de uma membership ativa desta unidade.',
-  assigneeNotFound: 'Responsável não encontrado nesta unidade.',
   operationalDayClosed: 'OPERATIONAL_DAY_CLOSED',
 } as const;

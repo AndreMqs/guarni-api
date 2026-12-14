@@ -1,6 +1,6 @@
 # Guarni ? progresso e pr?ximos passos
 
-Atualizado em 28/11/2026. Guia humano; a IA retoma pelo PROJECT_CONTEXT.md.
+Atualizado em 13/12/2026. Guia humano; a IA retoma pelo PROJECT_CONTEXT.md.
 Contratos e regras do produto: [MVP_SPEC.md](../MVP_SPEC.md), por assunto.
 
 ## Estrat?gia
@@ -49,7 +49,7 @@ um OWNER ativo sem expor hash; o reset interativo gera senha e revoga tokens.
 A troca de senha foi confirmada no Swagger. Settings, altera??o de papel e leituras
 de equipe t?m testes automatizados; confirma??o manual ainda n?o registrada.
 
-?ltimos checks da aplica??o em 28/11/2026: **65 unit?rios e 90 E2E**, build,
+?ltimos checks da aplica??o em 13/12/2026: **65 unit?rios e 89 E2E**, build,
 tipos (src + test) e lint aprovados. E2E usam exclusivamente guarni_test.
 Scaffolds/rotas 501 n?o significam entrega pronta.
 
@@ -69,8 +69,11 @@ o primeiro n?cleo novo de execu??o concorrente; C7 j? foi incorporado aos evento
 
 Gest?o administrativa de tarefas est? entregue: cria??o, cat?logo mensal, por data,
 detalhe, edi??o com expectedVersion, c?pia e timeline. Os eventos TASK_CREATED,
-TASK_UPDATED e TASK_COPIED s?o at?micos. Takeover e execu??o ficam reservados ao
-primeiro exerc?cio concorrente do C8; corre??o depende desse fluxo.
+TASK_UPDATED e TASK_COPIED s?o at?micos. A simplifica??o para tarefas di?rias
+independentes (sem respons?vel, dueTime/dueAt, tipo de atribui??o ou v?nculo da
+c?pia) foi automatizada por usar migration, CRUD e testes j? praticados; n?o
+representa um novo n?cleo de aprendizado. Execu??o concorrente segue como C8 e
+corre??o depende desse fluxo.
 
 ## Demais checkpoints
 
@@ -78,7 +81,7 @@ primeiro exerc?cio concorrente do C8; corre??o depende desse fluxo.
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | C6 ? Configura??es/versionamento | Conclu?do sem novo n?cleo: expectedVersion, update condicionado e evento at?mico foram reaplicados.                                                                                                                                    | PATCH settings, valida??es, autoriza??o, concorr?ncia, rollback e limites hist?ricos entregues.                          |
 | C7 ? Eventos                     | Primeiro BusinessEvent at?mico j? praticado no C4; n?o repetir a aula.                                                                                                                                                                 | Eventos equivalentes nos demais fluxos, snapshots seguros e testes de rollback.                                          |
-| C8 ? Execu??o concorrente        | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Takeover, outras execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
+| C8 ? Execu??o concorrente        | Primeiro fluxo real com lock da tarefa, revalida??o dentro da transa??o, duas execu??es em conflito e rela??o entre vers?o/transa??o/lock. Explicar e praticar o n?cleo novo da disputa execu??o versus fechamento quando introduzida. | Execu??es e corre??es equivalentes ap?s entendimento; manter regras de autoria, fechamento e evid?ncia. |
 | C9 ? Scheduler/reconcilia??o     | Primeiro job idempotente com @nestjs/schedule, fechamento atrasado e recupera??o ap?s restart.                                                                                                                                         | Jobs derivados, integra??o da reconcilia??o e repeti??es de testes.                                                      |
 | C10 ? Fotos/storage              | Primeiro fluxo completo: multipart, valida??o, processamento de imagem, storage privado, metadata no banco e leitura por URL assinada.                                                                                                 | Substitui??o, reten??o, limpeza de ?rf?s e varia??es; unicidade da evid?ncia depende do n?cleo C11.                      |
 | C11 ? ?ndice parcial             | Entender e criar o primeiro UNIQUE parcial para uma ?nica evid?ncia vigente por execu??o.                                                                                                                                              | Aplica??es equivalentes e ?ndices comuns sem novas aulas obrigat?rias.                                                   |

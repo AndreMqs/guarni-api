@@ -25,7 +25,6 @@ import { CorrectTaskDto } from './dto/correct-task.dto.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ExecuteTaskDto } from './dto/execute-task.dto.js';
 import { ListTaskCatalogQueryDto } from './dto/list-task-catalog-query.dto.js';
-import { TakeoverTaskDto } from './dto/takeover-task.dto.js';
 import { TasksByDateQueryDto } from './dto/tasks-by-date-query.dto.js';
 import { TodayTasksQueryDto } from './dto/today-tasks-query.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -109,7 +108,7 @@ export class TasksController {
   @ApiOperation({
     summary: 'Cria uma tarefa para o dia operacional atual ou futuro.',
     description:
-      'Somente OWNER ou MANAGER. Suporta atribuição geral ou pessoal e calcula dueAt no timezone da unidade.',
+      'Somente OWNER ou MANAGER para o dia operacional atual ou futuro.',
   })
   @ApiCreatedResponse({ type: TaskResponseDto })
   create(
@@ -122,7 +121,7 @@ export class TasksController {
   @Patch(':taskId')
   @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
   @ApiOperation({
-    summary: 'Edita o horário limite ou a exigência de evidência.',
+    summary: 'Edita o conteúdo e os requisitos de execução da tarefa.',
     description:
       'Somente OWNER ou MANAGER. A tarefa deve estar pendente e expectedVersion evita sobrescrever uma edição concorrente.',
   })
@@ -143,7 +142,7 @@ export class TasksController {
   @ApiOperation({
     summary: 'Cria uma nova tarefa a partir de uma tarefa existente.',
     description:
-      'Somente OWNER ou MANAGER. Preserva horário e comentários da origem, sem copiar execução, evidência ou histórico.',
+      'Somente OWNER ou MANAGER. Preserva os requisitos de execução da origem, sem copiar execução, evidência ou histórico.',
   })
   copy(
     @CurrentMembership() membership: Membership,
@@ -155,21 +154,6 @@ export class TasksController {
       taskId,
       dto,
     });
-  }
-
-  @Post(':taskId/takeover')
-  @ApiParam({ name: 'unitId', type: String, format: 'uuid' })
-  @ApiOperation({
-    summary: 'Assume uma tarefa pessoal atribuída a outra pessoa.',
-    description:
-      'Ainda não implementada: retornará 501 até o checkpoint de execução concorrente.',
-  })
-  takeover(
-    @Param('unitId', new ParseUUIDPipe()) unitId: string,
-    @Param('taskId', new ParseUUIDPipe()) taskId: string,
-    @Body() dto: TakeoverTaskDto,
-  ) {
-    return this.tasksService.takeover(unitId, taskId, dto);
   }
 
   @Post(':taskId/execution')

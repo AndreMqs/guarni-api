@@ -33,9 +33,13 @@ export class CreateTaskDto {
   @Matches(datePattern)
   executionDate!: string;
 
-  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: openApiExampleIds.membership,
+  })
+  @IsOptional()
   @IsUUID()
-  assigneeMembershipId!: string;
+  assigneeMembershipId?: string;
 
   @ApiProperty()
   @IsBoolean()

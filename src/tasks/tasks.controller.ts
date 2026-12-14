@@ -134,7 +134,7 @@ export class TasksController {
   @ApiOperation({
     summary: 'Cria uma tarefa para o dia operacional atual ou futuro.',
     description:
-      'Somente OWNER ou MANAGER para o dia operacional atual ou futuro.',
+      'Somente OWNER ou MANAGER para o dia operacional atual ou futuro. O respons\u00e1vel \u00e9 opcional na cria\u00e7\u00e3o.',
   })
   @ApiCreatedResponse({ type: TaskResponseDto })
   create(

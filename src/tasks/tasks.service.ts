@@ -62,14 +62,14 @@ type CreateTaskRecordParams = {
   requestingMembership: Membership;
   unit: Unit;
   dto: CreateTaskDto;
-  assigneeMembershipId: string;
+  assigneeMembershipId: string | null;
 };
 
 type TaskEventSnapshot = {
   title: string;
   description: string | null;
   executionDate: string;
-  assigneeMembershipId: string;
+  assigneeMembershipId: string | null;
   isEvidenceRequired: boolean;
   isCommentEnabled: boolean;
   status: Task['status'];
@@ -147,7 +147,9 @@ export class TasksService {
       !operationalDay.closedAt;
     return {
       ...this.mapTask(task),
-      assignee: this.mapMembershipIdentity(task.assigneeMembership),
+      assignee: task.assigneeMembership
+        ? this.mapMembershipIdentity(task.assigneeMembership)
+        : null,
       execution: null,
       operationalDay: {
         date: operationalDay.date,
@@ -193,7 +195,7 @@ export class TasksService {
         requestingMembership: currentMembership,
         unit,
         dto,
-        assigneeMembershipId: await this.getActiveAssigneeId({
+        assigneeMembershipId: await this.resolveActiveAssigneeId({
           transactionManager,
           unitId: unit.id,
           assigneeMembershipId: dto.assigneeMembershipId,
@@ -238,7 +240,7 @@ export class TasksService {
         task.description = dto.description;
       }
       if (dto.assigneeMembershipId !== undefined) {
-        task.assigneeMembershipId = await this.getActiveAssigneeId({
+        task.assigneeMembershipId = await this.resolveActiveAssigneeId({
           transactionManager,
           unitId: task.unitId,
           assigneeMembershipId: dto.assigneeMembershipId,
@@ -310,7 +312,7 @@ export class TasksService {
           description: dto.description ?? sourceTask.description ?? undefined,
           isCommentEnabled: sourceTask.isCommentEnabled,
         },
-        assigneeMembershipId: await this.getActiveAssigneeId({
+        assigneeMembershipId: await this.resolveActiveAssigneeId({
           transactionManager,
           unitId: unit.id,
           assigneeMembershipId: dto.assigneeMembershipId,
@@ -569,12 +571,15 @@ export class TasksService {
     };
   }
 
-  private async getActiveAssigneeId(params: {
+  private async resolveActiveAssigneeId(params: {
     transactionManager: EntityManager;
     unitId: string;
-    assigneeMembershipId: string;
-  }): Promise<string> {
+    assigneeMembershipId?: string;
+  }): Promise<string | null> {
     const { transactionManager, unitId, assigneeMembershipId } = params;
+    if (!assigneeMembershipId) {
+      return null;
+    }
     const assignee = await transactionManager.findOneBy(Membership, {
       id: assigneeMembershipId,
       unitId,

@@ -51,15 +51,15 @@ export class Task {
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
-  @Column({ type: 'uuid' })
-  assigneeMembershipId!: string;
+  @Column({ type: 'uuid', nullable: true })
+  assigneeMembershipId!: string | null;
 
-  @ManyToOne(() => Membership, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Membership, { nullable: true, onDelete: 'RESTRICT' })
   @JoinColumn({
     name: 'assigneeMembershipId',
     foreignKeyConstraintName: taskAssigneeForeignKeyConstraint,
   })
-  assigneeMembership!: Membership;
+  assigneeMembership!: Membership | null;
 
   @Column({ type: 'boolean' })
   isEvidenceRequired!: boolean;

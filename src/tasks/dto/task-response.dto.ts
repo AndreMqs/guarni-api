@@ -15,8 +15,12 @@ export class TaskResponseDto {
   @ApiProperty({ format: 'date' })
   executionDate!: string;
 
-  @ApiProperty({ format: 'uuid', example: openApiExampleIds.membership })
-  assigneeMembershipId!: string;
+  @ApiProperty({
+    format: 'uuid',
+    example: openApiExampleIds.membership,
+    nullable: true,
+  })
+  assigneeMembershipId!: string | null;
 
   @ApiProperty()
   isEvidenceRequired!: boolean;

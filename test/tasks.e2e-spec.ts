@@ -129,15 +129,20 @@ describe('POST /v1/units/:unitId/tasks', () => {
     });
   });
 
-  it('requires an assignee when creating a task', async () => {
+  it('allows creating an unassigned task', async () => {
     const { unitId, membershipId, token } = await bootstrap();
 
-    await createTask({
+    const { body } = await createTask({
       unitId,
       membershipId,
       token,
       body: { assigneeMembershipId: undefined },
-    }).expect(400);
+    }).expect(201);
+
+    expect(body.assigneeMembershipId).toBeNull();
+    expect(
+      await db.manager.findOneByOrFail(Task, { id: body.id as string }),
+    ).toMatchObject({ assigneeMembershipId: null });
   });
 
   it('rejects employees and past days', async () => {
